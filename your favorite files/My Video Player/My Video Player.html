@@ -1,229 +1,241 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Enhanced Video Player with Drag and Drop</title>
-<style>
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: start;
-    min-height: 100vh;
-    margin: 0;
-    padding: 20px;
-    background-image: linear-gradient(40deg, rgba(175, 153, 136, 1) 0%, rgba(49, 40, 40, 1) 100%);
-    font-family: 'Arial', sans-serif;
-    color: #fff;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>My Video Player</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #211711;
+      color: #fff8f0;
+    }
 
-  h1 {
-    margin-bottom: 20px;
-    text-align: center;
-  }
+    * { box-sizing: border-box; }
 
-  #dropArea {
-    width: 90%;
-    max-width: 600px;
-    padding: 30px;
-    border: 3px dashed #ccc;
-    border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.1);
-    text-align: center;
-    font-size: 1.2em;
-    cursor: pointer;
-    transition: background-color 0.3s, border-color 0.3s;
-    margin-bottom: 20px;
-  }
-  #dropArea.highlight {
-    background-color: rgba(255, 255, 255, 0.2);
-    border-color: #0c84ff;
-  }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: clamp(16px, 4vw, 40px);
+      background: radial-gradient(ellipse at top, #5a3c2b 0, #35251d 42%, #211711 100%);
+    }
 
-  #myVideo {
-    width: 90%;
-    max-width: 640px;
-    height: auto;
-    border: 3px solid #333;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-    margin-bottom: 10px;
-    background: #000;
-  }
+    main {
+      width: min(100%, 920px);
+      margin: 0 auto;
+    }
 
-  #videoInfo {
-    margin-bottom: 10px;
-    font-size: 1em;
-    text-align: center;
-  }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
 
-  #controlsContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 90%;
-    max-width: 640px;
-  }
+    h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.25rem); letter-spacing: -0.03em; }
+    .subtitle { margin: 6px 0 0; color: #d0b9a5; }
+    .exit-link { color: #ead9c8; text-decoration: none; padding: 10px 12px; border-radius: 9px; }
+    .exit-link:hover, .exit-link:focus-visible { background: #f3dfca18; color: #fff8f0; }
 
-  #fileSelectButton {
-    padding: 12px 24px;
-    font-size: 1em;
-    background-color: #0c84ff;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    margin-bottom: 10px;
-    transition: background-color 0.3s;
-  }
-  #fileSelectButton:hover {
-    background-color: #0957d1;
-  }
+    .player-card {
+      overflow: hidden;
+      border: 1px solid #f3dfca2b;
+      border-radius: 18px;
+      background: #2c2019ed;
+      box-shadow: 0 20px 60px #0005;
+    }
 
-  #fileInput {
-    display: none;
-  }
+    video {
+      display: block;
+      width: 100%;
+      max-height: min(68vh, 680px);
+      aspect-ratio: 16 / 9;
+      background: #05070b;
+      object-fit: contain;
+    }
 
-  #resetButton {
-    padding: 10px 20px;
-    margin-top: 10px;
-    background-color: #ff4c4c;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 1em;
-    transition: background-color 0.3s;
-  }
-  #resetButton:hover {
-    background-color: #cc3a3a;
-  }
+    .panel { padding: clamp(16px, 4vw, 28px); }
 
-  .exit-text {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    font-size: 1.2em;
-    background: rgba(0,0,0,0.3);
-    padding: 8px 12px;
-    border-radius: 5px;
-    transition: background 0.3s;
-  }
-  .exit-text:hover {
-    background: rgba(0,0,0,0.6);
-  }
-  .exit-text a {
-    color: #fff;
-    text-decoration: none;
-  }
-</style>
+    #dropArea {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      padding: clamp(20px, 5vw, 34px) 16px;
+      border: 2px dashed #a7866c;
+      border-radius: 14px;
+      background: #f3dfca08;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #dropArea:hover, #dropArea:focus-visible, #dropArea.highlight {
+      border-color: #d6a879;
+      background: #a96f3d2b;
+      outline: none;
+    }
+    #dropArea.highlight { transform: scale(1.01); }
+    .upload-icon { font-size: 1.8rem; line-height: 1; }
+    .drop-title { font-weight: 700; }
+    .drop-hint { color: #d0b9a5; font-size: .92rem; }
+
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; }
+    button {
+      min-height: 46px;
+      padding: 11px 20px;
+      border: 0;
+      border-radius: 10px;
+      color: #fff;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background .2s ease, transform .15s ease;
+    }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid #bfdbfe; outline-offset: 3px; }
+    #fileSelectButton { background: #8b5e3c; }
+    #fileSelectButton:hover { background: #a96f3d; }
+    #resetButton { background: #594437; }
+    #resetButton:hover { background: #725642; }
+    #fileInput { display: none; }
+
+    #videoInfo {
+      min-height: 1.5em;
+      margin: 18px 0 0;
+      color: #ead9c8;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    #videoInfo.error { color: #fca5a5; }
+    .format-note { margin: 10px 0 0; color: #b49a83; font-size: .82rem; text-align: center; }
+
+    @media (max-width: 520px) {
+      body { padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); }
+      .topbar { align-items: flex-start; margin-bottom: 18px; }
+      .exit-link { padding: 8px; }
+      .player-card { border-radius: 14px; }
+      video { max-height: 55vh; }
+      .actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .actions button { width: 100%; padding-inline: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
+  <main>
+    <header class="topbar">
+      <div>
+        <h1>My Video Player</h1>
+        <p class="subtitle">Choose a video to watch on this device.</p>
+      </div>
+      <a class="exit-link" href="../../your%20favorite.html">Exit</a>
+    </header>
 
-<h1>My Video Player</h1>
+    <section class="player-card" aria-label="Video player">
+      <video id="myVideo" controls playsinline preload="metadata" aria-label="Video playback"></video>
+      <div class="panel">
+        <div id="dropArea" role="button" tabindex="0" aria-label="Choose a video file or drop one here">
+          <span class="upload-icon" aria-hidden="true">⬆</span>
+          <span class="drop-title">Drop a video here</span>
+          <span class="drop-hint">or tap to browse your device</span>
+        </div>
+        <div class="actions">
+          <button id="fileSelectButton" type="button">Choose video</button>
+          <button id="resetButton" type="button">Clear player</button>
+          <input id="fileInput" type="file" accept="video/*,.mp4,.mov,.avi,.mkv,.webm,.mpg,.mpeg,.ogg,.m4v,.flv,.wmv" />
+        </div>
+        <p id="videoInfo" role="status" aria-live="polite">No video selected.</p>
+        <p class="format-note">Playback depends on the video format supported by your browser and device.</p>
+      </div>
+    </section>
+  </main>
 
-<div id="dropArea">Drag and drop a video file (MP4, MOV, AVI, MKV, WEBM, MPG, OGG, M4A, M4P, M4B, M4R, M4V, FLV, WMV) here</div>
+  <script>
+    const video = document.getElementById('myVideo');
+    const dropArea = document.getElementById('dropArea');
+    const fileInput = document.getElementById('fileInput');
+    const fileSelectButton = document.getElementById('fileSelectButton');
+    const videoInfo = document.getElementById('videoInfo');
+    const resetButton = document.getElementById('resetButton');
+    let currentObjectUrl = null;
 
-<video id="myVideo" controls loop></video>
-<div id="videoInfo"></div>
-
-<div id="controlsContainer">
-  <button id="fileSelectButton">Select Video File</button>
-  <input id="fileInput" accept="video/*" type="file" />
-  <button id="resetButton">Reset Video</button>
-</div>
-
-<div class="exit-text">
-  <a href="../../your%20favorite.html">Exit</a>
-</div>
-
-<script>
-  const video = document.getElementById('myVideo');
-  const dropArea = document.getElementById('dropArea');
-  const fileInput = document.getElementById('fileInput');
-  const fileSelectButton = document.getElementById('fileSelectButton');
-  const videoInfo = document.getElementById('videoInfo');
-  const resetButton = document.getElementById('resetButton');
-
-  // Extended supported video MIME types
-  const validVideoTypes = [
-    'video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/x-matroska', 'video/webm',
-    'video/ogg', 'video/x-m4a', 'video/x-m4p', 'video/x-m4b', 'video/x-m4r', 'video/x-m4v',
-    'video/avi', 'video/x-flv', 'video/x-ms-wmv'
-  ];
-
-  // Prevent default behavior for drag events
-  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
-    dropArea.addEventListener(evt, e => {
-      e.preventDefault();
-      e.stopPropagation();
-    }, false);
-  });
-
-  // Highlight drop area on drag over
-  ['dragenter', 'dragover'].forEach(evt => {
-    dropArea.addEventListener(evt, () => {
-      dropArea.classList.add('highlight');
-    });
-  });
-
-  // Remove highlight
-  ['dragleave', 'drop'].forEach(evt => {
-    dropArea.addEventListener(evt, () => {
-      dropArea.classList.remove('highlight');
-    });
-  });
-
-  // Handle file drop
-  dropArea.addEventListener('drop', e => {
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-      handleFile(files[0]);
+    function setStatus(message, isError = false) {
+      videoInfo.textContent = message;
+      videoInfo.classList.toggle('error', isError);
     }
-  });
 
-  // Handle file select button
-  document.getElementById('fileSelectButton').addEventListener('click', () => {
-    document.getElementById('fileInput').click();
-  });
+    function handleFile(file) {
+      if (!file) return;
+      const looksLikeVideo = file.type.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm|mpg|mpeg|ogg|m4v|flv|wmv)$/i.test(file.name);
+      if (!looksLikeVideo) {
+        setStatus('Please choose a video file.', true);
+        return;
+      }
 
-  // Handle file input change
-  document.getElementById('fileInput').addEventListener('change', () => {
-    const file = document.getElementById('fileInput').files[0];
-    if (file) {
-      handleFile(file);
-    }
-  });
-
-  // Reset button to clear video
-  resetButton.addEventListener('click', () => {
-    video.pause();
-    video.src = "";
-    video.load();
-    videoInfo.textContent = "Video reset.";
-  });
-
-  // Function to validate and load video
-  function handleFile(file) {
-    if (validVideoTypes.includes(file.type)) {
-      const url = URL.createObjectURL(file);
-      video.src = url;
+      if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = URL.createObjectURL(file);
+      video.src = currentObjectUrl;
+      video.load();
+      setStatus(`Selected: ${file.name}`);
       video.play().catch(() => {
-        alert("Unable to play this video file.");
+        setStatus(`Ready to play: ${file.name}. Tap Play if playback did not start.`, false);
       });
-      // Show filename
-      videoInfo.textContent = `Playing: ${file.name}`;
-    } else {
-      alert("Please select a valid video file (MP4, MOV, AVI, MKV, WEBM, MPG, OGG, M4A, M4P, M4B, M4R, M4V, FLV, WMV).");
+      fileInput.value = '';
     }
-  }
 
-  // Optional: Show message if cannot load video
-  video.addEventListener('error', () => {
-    alert("Error loading video. Please try another file.");
-  });
-</script>
+    function openFilePicker() {
+      fileInput.click();
+    }
 
+    fileSelectButton.addEventListener('click', openFilePicker);
+    dropArea.addEventListener('click', openFilePicker);
+    dropArea.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openFilePicker();
+      }
+    });
+    fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, event => {
+        event.preventDefault();
+        event.stopPropagation();
+      });
+    });
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropArea.addEventListener(eventName, () => dropArea.classList.add('highlight'));
+    });
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropArea.addEventListener(eventName, () => dropArea.classList.remove('highlight'));
+    });
+    dropArea.addEventListener('drop', event => handleFile(event.dataTransfer.files[0]));
+
+    resetButton.addEventListener('click', () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+      fileInput.value = '';
+      setStatus('Player cleared. Choose another video when ready.');
+    });
+
+    video.addEventListener('error', () => {
+      if (video.currentSrc) setStatus('This video could not be played. Try a different format supported by your browser.', true);
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+    });
+  </script>
 </body>
 </html>

@@ -14,50 +14,65 @@
 
   body {
     font-family: 'Helvetica Neue', Arial, sans-serif;
-    background-color: #f0f0f0;
+    background: #f1f1f1;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    padding: 20px;
+    min-height: 100svh;
+    padding: clamp(16px, 4vw, 32px);
   }
 
   /* Container card */
   .container {
     background-color: #ffffff;
-    padding: 40px 30px;
-    border-radius: 16px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-    max-width: 500px;
+    padding: clamp(28px, 6vw, 48px) clamp(20px, 5vw, 36px);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(24, 39, 75, 0.12);
+    max-width: 520px;
     width: 100%;
     text-align: center;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
-  /* Hover effect for container */
-  .container:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+  /* Hover effect for devices that support hover */
+  @media (hover: hover) and (pointer: fine) {
+    .container:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(24, 39, 75, 0.17);
+    }
   }
 
   h1 {
-    margin-bottom: 25px;
-    font-size: 2em;
+    margin-bottom: 22px;
+    font-size: clamp(1.6rem, 5vw, 2.1rem);
+    line-height: 1.2;
     color: #222;
     font-weight: 700;
   }
 
   /* Buttons styling */
   a {
-    display: inline-block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    max-width: 350px;
+    max-width: 360px;
+    min-height: 52px;
     padding: 14px 20px;
-    margin: 10px auto;
-    font-size: 1.1em;
-    border-radius: 8px;
+    margin: 12px auto;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    border-radius: 10px;
     text-decoration: none;
-    transition: background-color 0.3s, transform 0.2s;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a:focus-visible {
+    outline: 3px solid #172b4d;
+    outline-offset: 3px;
   }
 
   /* Service status button styles */
@@ -65,23 +80,43 @@
     background-color: #007bff;
     color: #fff;
   }
-  .status-link:hover,
-  .status-link:focus {
-    background-color: #0056b3;
-    outline: none;
-    transform: translateY(-2px);
-  }
-
   /* Exit button styles */
   .exit {
     background-color: #dc3545;
     color: #fff;
   }
-  .exit:hover,
-  .exit:focus {
-    background-color: #a71d2a;
-    outline: none;
-    transform: translateY(-2px);
+
+  @media (hover: hover) and (pointer: fine) {
+    .status-link:hover {
+      background-color: #0056b3;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(0, 86, 179, 0.22);
+    }
+
+    .exit:hover {
+      background-color: #a71d2a;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(167, 29, 42, 0.2);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .container {
+      border-radius: 16px;
+    }
+
+    a {
+      max-width: none;
+      min-height: 56px;
+      font-size: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 </style>
 </head>

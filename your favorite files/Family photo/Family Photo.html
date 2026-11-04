@@ -1,67 +1,155 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
-<title>Family Photo</title>
-<style>
-  body {
-    background-color: rgb(78, 109, 167);
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 0;
-  }
-  .container {
-    text-align: center;
-    margin-top: 50px;
-  }
-  h1 {
-    font-size: 28px; /* Larger font size for heading */
-    font-weight: bold;
-    text-decoration: underline;
-    margin-bottom: 20px;
-    color: white;
-  }
-  .image-frame {
-    border: 5px solid rgb(43, 255, 156);
-    display: inline-block;
-    padding: 1px;
-    background-color: rgba(255, 255, 255, 0.2); /* Optional: subtle background for image */
-  }
-  img {
-    display: block;
-    max-width: 100%;
-    height: auto;
-  }
-  p {
-    margin-top: 15px;
-    font-size: 16px;
-    color: #fff;
-  }
-  a {
-    display: inline-block;
-    margin-top: 20px;
-    padding: 10px 20px;
-    background-color: #44e7d9;
-    color: #333;
-    text-decoration: none;
-    font-weight: bold;
-    border-radius: 5px;
-    transition: background-color 0.3s, color 0.3s;
-  }
-  a:hover {
-    background-color: #dddddd;
-    color: #000;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101827" />
+  <title>Family Photo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #101827;
+      color: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: clamp(20px, 5vw, 64px) 16px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(50, 130, 150, 0.35), transparent 42%),
+        radial-gradient(ellipse at 90% 90%, rgba(80, 92, 180, 0.3), transparent 38%),
+        #101827;
+    }
+
+    .container {
+      width: min(100%, 980px);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #73e6d1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+
+    .intro {
+      margin: 14px 0 28px;
+      color: #bdc8d8;
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+    }
+
+    .image-frame {
+      display: inline-block;
+      width: min(100%, 850px);
+      padding: clamp(6px, 1.2vw, 12px);
+      overflow: hidden;
+      border: 1px solid rgba(115, 230, 209, 0.5);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42), 0 0 32px rgba(73, 221, 201, 0.12);
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    .caption {
+      margin: 18px 0 0;
+      color: #bdc8d8;
+      font-size: 0.95rem;
+    }
+
+    .exit-link {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 24px;
+      padding: 0 25px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: #73e6d1;
+      color: #10202a;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .exit-link:hover {
+      transform: translateY(-2px);
+      background: #a1f3e6;
+      box-shadow: 0 8px 24px rgba(115, 230, 209, 0.2);
+    }
+
+    .exit-link:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 36px 14px;
+      }
+
+      .intro {
+        margin-bottom: 22px;
+      }
+
+      .image-frame {
+        border-radius: 14px;
+      }
+
+      img {
+        border-radius: 8px;
+      }
+
+      .exit-link {
+        width: min(100%, 320px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-  <h1>Here is My Family Photo</h1>
-  <div class="image-frame">
-    <img src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Family%20photo/wallpaper%202026.png" alt="Family Frame" width="648" height="354" />
-  </div>
-  <p>&nbsp;© Sexy 2026</p>
-  <a href="../../your%20favorite.html" moz-do-not-send="true">Exit</a>
-</div>
+  <main class="container">
+    <p class="eyebrow">A moment to remember</p>
+    <h1>My Family Photo</h1>
+    <p class="intro">A favorite memory, shared with love.</p>
+
+    <div class="image-frame">
+      <img src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Family%20photo/wallpaper%202026.png" alt="Family photo" />
+    </div>
+
+    <p class="caption">© 2026 · Family memories</p>
+    <a class="exit-link" href="../../your%20favorite.html">Exit</a>
+  </main>
 </body>
 </html>

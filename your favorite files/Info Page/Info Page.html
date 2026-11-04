@@ -1,132 +1,168 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,
-      initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14243b">
     <title>My Info</title>
     <style>
-  body {
-    background-color: rgb(40, 65, 97);
-    color: white;
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 20px;
-  }
+      :root {
+        color-scheme: dark;
+        font-family: Arial, sans-serif;
+        background: #14243b;
+        color: #f4f7ff;
+      }
 
-  /* Exit button styling */
-  .exit-link {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    background-color: #ff4d4d;
-    color: #fff;
-    padding: 10px 15px;
-    text-decoration: none;
-    border-radius: 5px;
-    font-weight: bold;
-    transition: background-color 0.3s;
-  }
+      * {
+        box-sizing: border-box;
+      }
 
-  .exit-link:hover {
-    background-color: #cc0000;
-  }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 32px 20px 48px;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(91, 126, 188, 0.3), transparent 55%),
+          linear-gradient(145deg, #14243b, #203b5c);
+      }
 
-  /* Header styling without underline and with margin-top for bell icon */
-  .header {
-    text-align: center;
-    font-size: 2em;
-    color: #9e9eff;
-    font-weight: bold;
-    margin-top: 30px; /* space from top */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+      .exit-link {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        display: inline-block;
+        padding: 10px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
+        background: #d94f5c;
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+      }
 
-  /* Bell icon styling */
-  .bell-icon {
-    font-size: 24px;
-    margin-right: 10px;
-  }
+      .exit-link:hover {
+        background: #b93645;
+        transform: translateY(-2px);
+      }
 
-  /* Info box styling */
-  .info-box {
-    max-width: 400px;
-    margin: 20px auto;
-    background-color: rgba(106, 130, 165, 0.171);
-    padding: 20px;
-    border-radius: 10px;
-  }
+      .page {
+        width: min(100%, 900px);
+        margin: 36px auto 0;
+      }
 
-  .name {
-    font-size: 1.5em;
-    color: #c0c0c0;
-    text-align: center;
-    margin-bottom: 10px;
-  }
+      .header {
+        margin: 0 0 28px;
+        color: #b9c8ff;
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.15;
+        text-align: center;
+      }
 
-  .details {
-    font-size: 1em;
-    line-height: 1.5;
-    color: #336666;
-  }
+      .info-box {
+        width: min(100%, 600px);
+        margin: 0 auto;
+        padding: clamp(24px, 5vw, 40px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.2);
+        text-align: center;
+      }
 
-  /* Images styling */
-  .images-container {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    margin-top: 30px;
-    flex-wrap: wrap;
-  }
+      .name {
+        margin: 0 0 24px;
+        color: #67d9ff;
+        font-size: clamp(1.35rem, 4vw, 1.8rem);
+        line-height: 1.35;
+      }
 
-  .images-container img {
-    max-width: 150px;
-    height: auto;
-    border-radius: 10px;
-    border: 2px solid #ccc;
-  }
+      .details {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+      }
 
-  @media(max-width: 600px){
-    body {
-      padding: 10px;
-    }
-    .images-container {
-      flex-direction: column;
-      align-items: center;
-    }
-    .images-container img {
-      max-width: 80%;
-    }
-  }
-</style>
+      .details p {
+        margin: 0;
+        padding: 13px 16px;
+        border-radius: 12px;
+        background: rgba(9, 23, 42, 0.35);
+        color: #fff5c8;
+        line-height: 1.5;
+      }
+
+      .images-container {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        width: min(100%, 760px);
+        margin: 30px auto 0;
+      }
+
+      .images-container img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        border: 2px solid rgba(220, 231, 255, 0.65);
+        border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 76px 16px 32px;
+        }
+
+        .page {
+          margin-top: 12px;
+        }
+
+        .header {
+          margin-bottom: 22px;
+        }
+
+        .images-container {
+          grid-template-columns: 1fr;
+          width: min(100%, 340px);
+          gap: 14px;
+        }
+
+        .images-container img {
+          aspect-ratio: 4 / 3;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
   </head>
   <body>
-    <!-- Exit Button --> <a href="../../your%20favorite.html"
-      class="exit-link">Exit</a>
-    <!-- Header with bell icon -->
-    <div class="header">
-      <div class="bell-icon"><font size="+3" face="Bell MT"><u><br>
-          </u></font></div>
-      <font size="+3" face="Bell MT"><u> </u><u> </u></font><!-- Bell icon emoji -->
-      <div><font size="+3" face="Bell MT"><u>My Info</u></font></div>
-    </div>
-    <!-- Info Content -->
-    <div class="info-box">
-      <div class="name"><font color="#33ccff">Name: Christopher Nicholai
-          Camilleri</font></div>
-      <div class="details">
-        <p align="center"><font color="#ffffcc">Age: 22 (06/12/2003)</font></p>
-        <font color="#ffffcc"> </font>
-        <p align="center"><font color="#ffffcc">Live in: Malta &amp;
-            Marsaskala</font></p>
+    <a class="exit-link" href="../../your%20favorite.html">Exit</a>
+
+    <main class="page">
+      <h1 class="header">My Info</h1>
+
+      <section class="info-box" aria-label="Personal information">
+        <h2 class="name">Name: Christopher Nicholai Camilleri</h2>
+        <div class="details">
+          <p>Age: 22 (06/12/2003)</p>
+          <p>Live in: Malta &amp; Marsaskala</p>
+        </div>
+      </section>
+
+      <div class="images-container">
+        <img src="Chris1.gif" alt="Christopher">
+        <img src="Chris2.gif" alt="Christopher">
+        <img src="pomeranian angry.gif" alt="Christopher">
       </div>
-    </div>
-    <!-- Images -->
-    <div class="images-container"> <img src="Chris1.gif"
-        alt="Christopher"> <img src="Chris2.gif" alt="Christopher"> <img
-        src="pomeranian angry.gif" alt="Christopher"> </div>
+    </main>
   </body>
 </html>

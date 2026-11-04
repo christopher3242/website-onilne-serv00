@@ -1,414 +1,387 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Alarm Clock with Multiple Themes</title>
-<style>
-  /* Reset and base styles */
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#eef4ff" />
+  <title>Alarm Clock</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #edf3ff;
+      --card: rgba(255, 255, 255, 0.94);
+      --text: #17233b;
+      --muted: #6d7890;
+      --accent: #426cf5;
+      --accent-dark: #3155cf;
+      --line: #e5eaf3;
+      --soft: #f4f6fb;
+      --shadow: 0 24px 70px rgba(31, 54, 100, 0.14);
+    }
 
-  body {
-    font-family: 'Arial', sans-serif;
-    background: var(--bg-color, #f9f9f9);
-    margin: 0;
-    padding: 20px;
-    max-width: 400px;
-    margin-left: auto;
-    margin-right: auto;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    border-radius: 10px;
-    transition: background 0.5s ease, color 0.5s ease;
-    color: var(--text-color, #222);
-  }
+    * { box-sizing: border-box; }
 
-  h1 {
-    font-size: 2em;
-    text-align: center;
-    margin-bottom: 10px;
-    color: var(--text-color, #222);
-  }
-
-  /* Clock display */
-  .clock {
-    font-size: 3em;
-    text-align: center;
-    margin: 10px 0 20px 0;
-    font-weight: bold;
-  }
-
-  /* Container styles */
-  .buttons-container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-
-  /* Select elements */
-  select {
-    padding: 10px;
-    font-size: 1em;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    background-color: #fff;
-    cursor: pointer;
-  }
-
-  /* Theme switcher styles */
-  .theme-switcher {
-    margin-top: 10px;
-    text-align: center;
-    font-weight: bold;
-  }
-
-  label {
-    margin-right: 10px;
-    color: var(--text-color, #222);
-  }
-
-  /* Buttons */
-  button {
-    padding: 10px 20px;
-    font-size: 1em;
-    border: none;
-    border-radius: 4px;
-    background-color: var(--button-bg, #4A90E2);
-    color: #fff;
-    cursor: pointer;
-    transition: background-color 0.3s, transform 0.2s;
-  }
-
-  button:hover {
-    background-color: var(--button-hover, #357ABD);
-    transform: scale(1.02);
-  }
-
-  #setAlarmBtn:disabled {
-    background: #bbb;
-    cursor: not-allowed;
-  }
-
-  #alarmMsg {
-    margin-top: 20px;
-    font-size: 1.2em;
-    display: none;
-    text-align: center;
-    color: var(--text-color, #222);
-  }
-
-  /* Alarm stop button */
-  #stopAlarmBtn {
-    margin-top: 10px;
-  }
-
-  /* Responsive adjustments */
-  @media(max-width: 500px){
     body {
-      padding: 10px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 36px 20px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at top left, #fff 0, var(--page) 56%, #e4ebfa 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background 250ms ease, color 250ms ease;
     }
-    h1 {
-      font-size: 1.5em;
-    }
-    .clock {
-      font-size: 2.5em;
-    }
-    select, button {
-      width: 100%;
-    }
-  }
 
-  /* Theme definitions */
-  body.theme-blue {
-    --bg-color: #a1ecff;
-    --button-bg: #4A90E2;
-    --button-hover: #357ABD;
-    --text-color: #222;
-  }
-  body.theme-green {
-    --bg-color: #e0f7e9;
-    --button-bg: #66bb6a;
-    --button-hover: #388e3c;
-    --text-color: #1b5e20;
-  }
-  body.theme-purple {
-    --bg-color: #f3e5f5;
-    --button-bg: #ab47bc;
-    --button-hover: #8e24aa;
-    --text-color: #4a148c;
-  }
-  body.theme-orange {
-    --bg-color: #fff3e0;
-    --button-bg: #fb8c00;
-    --button-hover: #ef6c00;
-    --text-color: #e65100;
-  }
-  body.theme-sky {
-    --bg-color: #87ceeb;
-    --button-bg: #3399ff;
-    --button-hover: #0077cc;
-    --text-color: #222;
-  }
-  body.theme-vanilla {
-    --bg-color: #f3e5ab;
-    --button-bg: #8a7c64;
-    --button-hover: #d2b48c;
-    --text-color: #222;
-  }
-  body.theme-rose {
-    --bg-color: #ffe4e1;
-    --button-bg: #ff69b4;
-    --button-hover: #cc527f;
-    --text-color: #222;
-  }
-  body.theme-mint {
-    --bg-color: #d0f0c0;
-    --button-bg: #3eb489;
-    --button-hover: #2c9e7d;
-    --text-color: #222;
-  }
-</style>
+    body.theme-blue { --page: #dceaff; --accent: #426cf5; --accent-dark: #3155cf; }
+    body.theme-green { --page: #e8f6ed; --accent: #25935b; --accent-dark: #197344; }
+    body.theme-purple { --page: #f1eaff; --accent: #8055d9; --accent-dark: #6440b4; }
+    body.theme-orange { --page: #fff1df; --accent: #e7831b; --accent-dark: #bd6410; }
+    body.theme-sky { --page: #e3f5ff; --accent: #238bc7; --accent-dark: #176c9e; }
+    body.theme-vanilla { --page: #f8f1d9; --accent: #887447; --accent-dark: #685831; }
+    body.theme-rose { --page: #ffedf0; --accent: #de5f83; --accent-dark: #b84365; }
+    body.theme-mint { --page: #e4f8f0; --accent: #278e70; --accent-dark: #1a6f56; }
+
+    .app-card {
+      width: min(100%, 760px);
+      padding: clamp(24px, 5vw, 52px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -0.045em; }
+    .intro { margin: 9px 0 0; color: var(--muted); font-size: 0.98rem; }
+
+    .theme-control { width: 190px; flex: 0 0 auto; }
+    .field-label {
+      display: block;
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    select, button {
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font: inherit;
+    }
+
+    select {
+      width: 100%;
+      padding: 0 40px 0 14px;
+      background-color: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    select:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      outline-offset: 2px;
+    }
+
+    .clock-panel {
+      margin: 34px 0 26px;
+      padding: clamp(24px, 5vw, 38px) 16px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #fff, var(--soft));
+      text-align: center;
+    }
+
+    .clock {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(3.2rem, 10vw, 6rem);
+      font-weight: 750;
+      letter-spacing: -0.07em;
+      line-height: 1;
+    }
+
+    .clock-date { margin-top: 12px; color: var(--muted); font-size: 0.96rem; }
+
+    .section-heading {
+      margin: 0 0 16px;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .alarm-panel {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .format-row { max-width: 220px; margin-bottom: 18px; }
+    .time-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .time-fields.24-hour { grid-template-columns: 1fr 1fr; }
+    .time-fields.24-hour .ampm-field { display: none; }
+
+    .actions { display: flex; gap: 12px; margin-top: 20px; }
+    button {
+      padding: 0 20px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease, opacity 160ms ease;
+    }
+
+    button:hover:not(:disabled) { background: var(--accent-dark); transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: 0.48; }
+    .actions button { flex: 1; }
+    button.secondary { border-color: var(--line); background: var(--soft); color: var(--text); }
+    button.secondary:hover:not(:disabled) { background: #e9edf5; }
+
+    .status {
+      display: none;
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: #eef3ff;
+      color: var(--accent-dark);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .status.visible { display: block; }
+    .status.ringing { background: #fff0f0; color: #b42332; animation: pulse 1s ease-in-out infinite alternate; }
+
+    .exit-link {
+      display: inline-block;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .exit-link:hover { color: var(--accent-dark); text-decoration: underline; }
+
+    @keyframes pulse { to { box-shadow: 0 0 0 5px rgba(220, 53, 69, 0.1); } }
+
+    @media (max-width: 560px) {
+      body { padding: 14px; place-items: start center; }
+      .app-card { margin: auto 0; padding: 24px 18px; border-radius: 22px; }
+      .topbar { flex-direction: column; gap: 20px; }
+      .theme-control { width: 100%; }
+      .clock-panel { margin: 24px 0 22px; border-radius: 17px; }
+      .alarm-panel { padding: 17px; }
+      .time-fields { gap: 9px; }
+      .actions { flex-direction: column; }
+      .actions button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
 </head>
 <body class="theme-blue">
-<h1>Alarm Clock</h1>
-<div class="clock" id="clock">00:00:00</div>
+  <main class="app-card">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Your personal timekeeper</p>
+        <h1>Alarm Clock</h1>
+        <p class="intro">A little more time, right on schedule.</p>
+      </div>
+      <div class="theme-control">
+        <label class="field-label" for="themeSelect">Color theme</label>
+        <select id="themeSelect">
+          <option value="blue">Ocean blue</option>
+          <option value="green">Fresh green</option>
+          <option value="purple">Soft purple</option>
+          <option value="orange">Warm orange</option>
+          <option value="sky">Sky blue</option>
+          <option value="vanilla">Vanilla</option>
+          <option value="rose">Rose</option>
+          <option value="mint">Mint</option>
+        </select>
+      </div>
+    </header>
 
-<!-- Format Toggle -->
-<div style="text-align:center; margin-bottom:10px;">
-  <label for="formatSelect">Time Format:</label>
-  <select id="formatSelect">
-    <option value="12" selected>12-hour</option>
-    <option value="24">24-hour</option>
-  </select>
-</div>
+    <section class="clock-panel" aria-label="Current time">
+      <div class="clock" id="clock" aria-live="off">00:00:00</div>
+      <div class="clock-date" id="clockDate"></div>
+    </section>
 
-<!-- Time selectors -->
-<div class="buttons-container">
-  <select id="hourSelect"></select>
-  <select id="minuteSelect"></select>
-  <select id="ampmSelect">
-    <option value="AM" selected>AM</option>
-    <option value="PM">PM</option>
-  </select>
-</div>
+    <section aria-labelledby="alarmHeading">
+      <h2 class="section-heading" id="alarmHeading">Set an alarm</h2>
+      <div class="alarm-panel">
+        <div class="format-row">
+          <label class="field-label" for="formatSelect">Time format</label>
+          <select id="formatSelect">
+            <option value="12" selected>12-hour</option>
+            <option value="24">24-hour</option>
+          </select>
+        </div>
 
-<!-- Alarm controls -->
-<div class="buttons-container" style="justify-content: center;">
-  <button id="setAlarmBtn">Set Alarm</button>
-  <button id="stopAlarmBtn" disabled>Stop Alarm</button>
-  <a href="../../your%20favorite.html"><button id="exitBtn">Exit</button></a>
-</div>
+        <div class="time-fields" id="timeFields">
+          <div>
+            <label class="field-label" for="hourSelect">Hour</label>
+            <select id="hourSelect" aria-label="Alarm hour"></select>
+          </div>
+          <div>
+            <label class="field-label" for="minuteSelect">Minute</label>
+            <select id="minuteSelect" aria-label="Alarm minute"></select>
+          </div>
+          <div class="ampm-field">
+            <label class="field-label" for="ampmSelect">AM / PM</label>
+            <select id="ampmSelect">
+              <option value="AM">AM</option>
+              <option value="PM">PM</option>
+            </select>
+          </div>
+        </div>
 
-<!-- Alarm message -->
-<div id="alarmMsg">Alarm ringing!</div>
+        <div class="actions">
+          <button id="setAlarmBtn" type="button">Set alarm</button>
+          <button id="stopAlarmBtn" class="secondary" type="button" disabled>Cancel alarm</button>
+        </div>
+        <div class="status" id="alarmMsg" role="status" aria-live="polite"></div>
+      </div>
+    </section>
 
-<!-- Theme switcher -->
-<div class="theme-switcher">
-  <label for="themeSelect">Select Theme:</label>
-  <select id="themeSelect">
-    <option value="blue" selected>Theme #1 (Blue)</option>
-    <option value="green">Theme #2 (Green)</option>
-    <option value="purple">Theme #3 (Purple)</option>
-    <option value="orange">Theme #4 (Orange)</option>
-    <option value="sky">Theme #5 (Sky Blue)</option>
-    <option value="vanilla">Theme #6 (Vanilla)</option>
-    <option value="rose">Theme #7 (Rose)</option>
-    <option value="mint">Theme #8 (Mint)</option>
-  </select>
-</div>
+    <!-- Exit link -->
+    <a id="exit" class="exit-link" href="../../your%20favorite.html">Exit</a>
+  </main>
 
-<!-- Alarm sound -->
-<audio id="alarmSound" loop>
-  <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/ogg" />
-  Your browser does not support the audio element.
-</audio>
+  <audio id="alarmSound" loop preload="none">
+    <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/ogg" />
+  </audio>
 
-<script>
-const clock = document.getElementById('clock');
-const hourSelect = document.getElementById('hourSelect');
-const minuteSelect = document.getElementById('minuteSelect');
-const ampmSelect = document.getElementById('ampmSelect');
-const setAlarmBtn = document.getElementById('setAlarmBtn');
-const stopAlarmBtn = document.getElementById('stopAlarmBtn');
-const alarmMsg = document.getElementById('alarmMsg');
-const alarmSound = document.getElementById('alarmSound');
-const themeSelect = document.getElementById('themeSelect');
-const body = document.body;
-const formatSelect = document.getElementById('formatSelect');
+  <script>
+    const clock = document.getElementById('clock');
+    const clockDate = document.getElementById('clockDate');
+    const hourSelect = document.getElementById('hourSelect');
+    const minuteSelect = document.getElementById('minuteSelect');
+    const ampmSelect = document.getElementById('ampmSelect');
+    const formatSelect = document.getElementById('formatSelect');
+    const timeFields = document.getElementById('timeFields');
+    const setAlarmBtn = document.getElementById('setAlarmBtn');
+    const stopAlarmBtn = document.getElementById('stopAlarmBtn');
+    const alarmMsg = document.getElementById('alarmMsg');
+    const alarmSound = document.getElementById('alarmSound');
+    const themeSelect = document.getElementById('themeSelect');
 
-let alarmTime = null;
+    let alarmTime = null;
+    let isRinging = false;
 
-// Populate time selectors
-function populateTimeSelectors() {
-  hourSelect.innerHTML = '';
-  minuteSelect.innerHTML = '';
+    function populateTimeSelectors() {
+      const is12Hour = formatSelect.value === '12';
+      const previousHour = Number(hourSelect.value);
+      hourSelect.replaceChildren();
+      minuteSelect.replaceChildren();
 
-  const format = formatSelect.value;
+      const firstHour = is12Hour ? 1 : 0;
+      const lastHour = is12Hour ? 12 : 23;
+      for (let hour = firstHour; hour <= lastHour; hour++) {
+        const option = document.createElement('option');
+        option.value = String(hour).padStart(2, '0');
+        option.textContent = option.value;
+        hourSelect.appendChild(option);
+      }
+      for (let minute = 0; minute < 60; minute++) {
+        const option = document.createElement('option');
+        option.value = String(minute).padStart(2, '0');
+        option.textContent = option.value;
+        minuteSelect.appendChild(option);
+      }
 
-  if (format === '12') {
-    for(let i=1; i<=12; i++) {
-      const option = document.createElement('option');
-      option.value = i.toString().padStart(2,'0');
-      option.text = i.toString().padStart(2,'0');
-      hourSelect.appendChild(option);
+      timeFields.classList.toggle('24-hour', !is12Hour);
+      if (previousHour && [...hourSelect.options].some(option => Number(option.value) === previousHour)) {
+        hourSelect.value = String(previousHour).padStart(2, '0');
+      }
     }
-    ampmSelect.style.display = 'inline-block';
-  } else {
-    for(let i=0; i<24; i++) {
-      const option = document.createElement('option');
-      option.value = i.toString().padStart(2,'0');
-      option.text = i.toString().padStart(2,'0');
-      hourSelect.appendChild(option);
+
+    function updateTime() {
+      const now = new Date();
+      const is12Hour = formatSelect.value === '12';
+      clock.textContent = new Intl.DateTimeFormat(undefined, {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: is12Hour
+      }).format(now);
+      clockDate.textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      }).format(now);
+
+      if (alarmTime && !isRinging && now.getHours() === alarmTime.hour && now.getMinutes() === alarmTime.minute) {
+        ringAlarm();
+      }
     }
-    ampmSelect.style.display = 'none';
-  }
 
-  for(let i=0; i<60; i++) {
-    const option = document.createElement('option');
-    option.value = i.toString().padStart(2,'0');
-    option.text = i.toString().padStart(2,'0');
-    minuteSelect.appendChild(option);
-  }
-}
-
-// Initialize selectors
-populateTimeSelectors();
-
-formatSelect.addEventListener('change', () => {
-  populateTimeSelectors();
-});
-
-// Update current time display
-function updateTime() {
-  const now = new Date();
-  let hours = now.getHours();
-  const minutes = now.getMinutes();
-  const seconds = now.getSeconds();
-  let displayHours = hours;
-  let ampm = '';
-
-  if (formatSelect.value === '12') {
-    ampm = hours >= 12 ? 'PM' : 'AM';
-    displayHours = hours % 12;
-    displayHours = displayHours ? displayHours : 12; // 0 -> 12
-  } else {
-    displayHours = hours;
-  }
-
-  const timeString = 
-    displayHours.toString().padStart(2,'0') + ':' + 
-    minutes.toString().padStart(2,'0') + ':' + 
-    seconds.toString().padStart(2,'0') + (formatSelect.value==='12' ? ' ' + ampm : '');
-
-  clock.textContent = timeString;
-
-  // Check alarm
-  if(alarmTime) {
-    checkAlarm();
-  }
-}
-setInterval(updateTime, 1000);
-updateTime();
-
-function checkAlarm() {
-  const now = new Date();
-  let currentHours = now.getHours();
-  let currentMinutes = now.getMinutes();
-
-  if (!alarmTime) return;
-
-  if (formatSelect.value === '12') {
-    const [timePart, ampm] = alarmTime.split(' ');
-    const [alarmHourStr, alarmMinStr] = timePart.split(':');
-    let alarmHours = parseInt(alarmHourStr);
-    const alarmMinutes = parseInt(alarmMinStr);
-
-    // Convert to 24-hour for comparison
-    if (ampm === 'PM' && alarmHours !== 12) alarmHours += 12;
-    if (ampm === 'AM' && alarmHours === 12) alarmHours = 0;
-
-    if (currentHours === alarmHours && currentMinutes === alarmMinutes) {
-      ringAlarm();
+    function ringAlarm() {
+      isRinging = true;
+      alarmMsg.textContent = 'Alarm ringing! Tap “Stop alarm” to silence it.';
+      alarmMsg.classList.add('visible', 'ringing');
+      stopAlarmBtn.textContent = 'Stop alarm';
+      alarmSound.currentTime = 0;
+      alarmSound.play().catch(() => {
+        alarmMsg.textContent = 'Alarm time! Your browser could not play the sound. Tap “Stop alarm” to dismiss.';
+      });
     }
-  } else {
-    // 24-hour format
-    const [alarmHourStr, alarmMinStr] = alarmTime.split(':');
-    const alarmHours = parseInt(alarmHourStr);
-    const alarmMinutes = parseInt(alarmMinStr);
-    if (currentHours === alarmHours && currentMinutes === alarmMinutes) {
-      ringAlarm();
+
+    function stopAlarm() {
+      alarmSound.pause();
+      alarmSound.currentTime = 0;
+      alarmTime = null;
+      isRinging = false;
+      alarmMsg.classList.remove('visible', 'ringing');
+      alarmMsg.textContent = '';
+      setAlarmBtn.disabled = false;
+      stopAlarmBtn.disabled = true;
+      stopAlarmBtn.textContent = 'Cancel alarm';
     }
-  }
-}
 
-document.getElementById('setAlarmBtn').addEventListener('click', () => {
-  const hour = hourSelect.value;
-  const minute = minuteSelect.value;
-  const ampm = document.getElementById('ampmSelect').value;
-  const format = formatSelect.value;
+    populateTimeSelectors();
+    updateTime();
+    setInterval(updateTime, 1000);
 
-  if (format === '12') {
-    alarmTime = `${hour}:${minute} ${ampm}`;
-  } else {
-    alarmTime = `${hour}:${minute}`;
-  }
+    formatSelect.addEventListener('change', populateTimeSelectors);
+    setAlarmBtn.addEventListener('click', () => {
+      let hour = Number(hourSelect.value);
+      if (formatSelect.value === '12') {
+        if (ampmSelect.value === 'PM' && hour !== 12) hour += 12;
+        if (ampmSelect.value === 'AM' && hour === 12) hour = 0;
+      }
+      const minute = Number(minuteSelect.value);
+      alarmTime = { hour, minute };
+      isRinging = false;
+      const display = new Date();
+      display.setHours(hour, minute, 0, 0);
+      const label = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(display);
+      alarmMsg.textContent = `Alarm set for ${label}.`;
+      alarmMsg.classList.add('visible');
+      alarmMsg.classList.remove('ringing');
+      setAlarmBtn.disabled = true;
+      stopAlarmBtn.disabled = false;
+      stopAlarmBtn.textContent = 'Cancel alarm';
+    });
 
-  alert(`Alarm set for ${alarmTime}.`);
-
-  setAlarmBtn.disabled = true;
-  stopAlarmBtn.disabled = false;
-});
-
-document.getElementById('stopAlarmBtn').addEventListener('click', () => {
-  stopAlarm();
-});
-
-document.getElementById('exitBtn').addEventListener('click', () => {
-  resetAlarm();
-});
-
-// Theme switching
-document.getElementById('themeSelect').addEventListener('change', () => {
-  const theme = document.getElementById('themeSelect').value;
-  document.body.className = '';
-  switch (theme) {
-    case 'green': document.body.classList.add('theme-green'); break;
-    case 'purple': document.body.classList.add('theme-purple'); break;
-    case 'orange': document.body.classList.add('theme-orange'); break;
-    case 'sky': document.body.classList.add('theme-sky'); break;
-    case 'vanilla': document.body.classList.add('theme-vanilla'); break;
-    case 'rose': document.body.classList.add('theme-rose'); break;
-    case 'mint': document.body.classList.add('theme-mint'); break;
-    default: document.body.classList.add('theme-blue');
-  }
-});
-
-// Alarm control functions
-function ringAlarm() {
-  alarmMsg.style.display = 'block';
-  alarmSound.currentTime = 0;
-  alarmSound.play().catch(() => {
-    alert('Audio playback failed. Please allow sound permissions.');
-  });
-  alarmSound.loop = true;
-  document.getElementById('stopAlarmBtn').disabled = false;
-}
-
-function stopAlarm() {
-  alarmSound.pause();
-  alarmSound.currentTime = 0;
-  alarmMsg.style.display = 'none';
-  alarmTime = null;
-  document.getElementById('setAlarmBtn').disabled = false;
-  document.getElementById('stopAlarmBtn').disabled = true;
-}
-
-function resetAlarm() {
-  stopAlarm();
-}
-</script>
+    stopAlarmBtn.addEventListener('click', stopAlarm);
+    themeSelect.addEventListener('change', () => {
+      document.body.className = `theme-${themeSelect.value}`;
+    });
+  </script>
 </body>
 </html>

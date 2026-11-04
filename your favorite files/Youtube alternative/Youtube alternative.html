@@ -2,153 +2,264 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Youtube Alternative</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101827" />
+
+  <title>YouTube Alternatives</title>
+
   <style>
-    /* Reset some default styles for consistency */
-    *, *::before, *::after {
+    :root {
+      color-scheme: dark;
+      --page: #0b1220;
+      --surface: #141f32;
+      --card: #1c2b43;
+      --card-hover: #263a58;
+      --text: #f3f6fc;
+      --muted: #b6c3d7;
+      --accent: #79b8ff;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     body {
-      background-color: #124592; /* Darker blue background */
-      font-family: 'Arial Rounded MT', Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       min-height: 100vh;
-      padding: 20px;
+      margin: 0;
+      padding: 24px 16px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at top, #18345c 0, transparent 55%),
+        var(--page);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     }
 
     .container {
-      background-color: rgba(14, 26, 34, 0.8); /* semi-transparent blue */
-      padding: 30px;
-      border-radius: 15px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-      max-width: 700px;
-      width: 100%;
+      width: min(100%, 760px);
+      padding: clamp(22px, 5vw, 42px);
+      background: rgba(20, 31, 50, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    header {
+      margin-bottom: 26px;
       text-align: center;
     }
 
     h1 {
-      font-size: 2.5em;
-      font-family: 'Arial Rounded MT', Arial, sans-serif;
-      font-weight: bold;
-      text-decoration: underline;
-      margin-bottom: 25px;
-      color: #2950ff; /* Light blue for contrast */
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 6vw, 2.7rem);
+      line-height: 1.15;
+      letter-spacing: -0.04em;
     }
 
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 15px;
-      margin-bottom: 40px;
+    .intro {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.6;
     }
 
-    td {
-      padding: 15px;
-      background-color: #0d7c9b; /* Blue shade for table cells */
-      border-radius: 10px;
-      transition: background-color 0.3s, transform 0.2s;
-      word-wrap: break-word;
+    .link-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
-    td:hover {
-      background-color: #31276b; /* Slightly darker on hover */
+    .link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+      padding: 16px 18px;
+      color: var(--text);
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: background-color 160ms ease, transform 160ms ease,
+        border-color 160ms ease;
+    }
+
+    .link-card:hover {
+      background: var(--card-hover);
+      border-color: rgba(121, 184, 255, 0.45);
       transform: translateY(-2px);
     }
 
-    a {
-      display: inline-block;
-      padding: 8px 12px;
-      color: #142430;
-      text-decoration: none;
-      font-size: 1.1em;
-      transition: color 0.3s, text-decoration 0.3s;
+    .link-card:focus-visible,
+    .exit-link:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
     }
 
-    a:hover {
-      color: #a6d4fa;
-      text-decoration: underline;
+    .link-info {
+      min-width: 0;
     }
 
-    /* Style for the Exit button */
+    .site-name {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .url {
+      display: block;
+      overflow-wrap: anywhere;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .arrow {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-size: 1.25rem;
+      aria-hidden: true;
+    }
+
+    .footer {
+      margin-top: 26px;
+      text-align: center;
+    }
+
     .exit-link {
-      display: inline-block;
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
       padding: 12px 24px;
-      background-color: #19324e; /* Dark blue */
-      color: #fff;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 1.2em;
+      color: #081321;
+      background: var(--accent);
+      border-radius: 12px;
+      font-weight: 700;
       text-decoration: none;
-      transition: background-color 0.3s, transform 0.2s;
+      transition: background-color 160ms ease, transform 160ms ease;
     }
 
     .exit-link:hover {
-      background-color: #0d47a1; /* Even darker blue on hover */
+      background: #a4d0ff;
       transform: translateY(-2px);
     }
 
-    /* Responsive adjustments */
-    @media (max-width: 600px) {
-      h1 {
-        font-size: 2em;
+    @media (max-width: 480px) {
+      body {
+        padding: 14px 12px;
+        align-items: start;
       }
-      .exit-link {
-        padding: 10px 20px;
-        font-size: 1em;
+
+      .container {
+        margin-block: 10px;
+        padding: 22px 16px;
+        border-radius: 18px;
+      }
+
+      .link-card {
+        min-height: 64px;
+        padding: 14px;
+      }
+
+      .url {
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
+
 <body>
-  <div class="container">
-    <h1><b><u>Youtube Alternative</u></b></h1>
-    <table>
-      <tbody>
-        <tr align="center">
-          <td valign="top">
-            <a href="https://rumble.com/user/christopher4213?e9s=src_v1_cbl" target="_blank" rel="noopener noreferrer">
-              https://rumble.com/user/christopher4213?e9s=src_v1_cbl
-            </a>
-          </td>
-        </tr>
-        <tr align="center">
-          <td valign="top">
-            <a href="https://odysee.com/@christopher:35?view=content" target="_blank" rel="noopener noreferrer">
-              https://odysee.com/@christopher:35?view=content
-            </a>
-          </td>
-        </tr>
-        <tr align="center">
-          <td valign="top">
-            <a href="https://www.bitchute.com/channel/BE4L50eHjh1A" target="_blank" rel="noopener noreferrer">
-              https://www.bitchute.com/channel/BE4L50eHjh1A for chris
-            </a>
-          </td>
-        </tr>
-        <tr align="center">
-          <td valign="top">
-            <a href="https://www.bitchute.com/channel/nM02fVOsIkPr" target="_blank" rel="noopener noreferrer">
-              https://www.bitchute.com/channel/nM02fVOsIkPr for xxsexy
-            </a>
-          </td>
-        </tr>
-        <!-- Added Dailymotion link -->
-        <tr align="center">
-          <td valign="top">
-            <a href="https://www.dailymotion.com/user/chris.pjf350" target="_blank" rel="noopener noreferrer">
-              https://www.dailymotion.com/user/chris.pjf350
-            </a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <a class="exit-link" href="../../your%20favorite.html" >Exit</a>
-  </div>
+  <main class="container">
+    <header>
+      <h1>YouTube Alternatives</h1>
+      <p class="intro">Find these channels on other video platforms.</p>
+    </header>
+
+    <nav aria-label="Video platforms">
+      <ul class="link-list">
+        <li>
+          <a class="link-card"
+             href="https://rumble.com/user/christopher4213?e9s=src_v1_cbl"
+             target="_blank" rel="noopener noreferrer">
+            <span class="link-info">
+              <span class="site-name">Rumble</span>
+              <span class="url">Christopher’s channel</span>
+            </span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="link-card"
+             href="https://odysee.com/@christopher:35?view=content"
+             target="_blank" rel="noopener noreferrer">
+            <span class="link-info">
+              <span class="site-name">Odysee</span>
+              <span class="url">Christopher’s content</span>
+            </span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="link-card"
+             href="https://www.bitchute.com/channel/BE4L50eHjh1A"
+             target="_blank" rel="noopener noreferrer">
+            <span class="link-info">
+              <span class="site-name">BitChute</span>
+              <span class="url">Chris’s channel</span>
+            </span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="link-card"
+             href="https://www.bitchute.com/channel/nM02fVOsIkPr"
+             target="_blank" rel="noopener noreferrer">
+            <span class="link-info">
+              <span class="site-name">BitChute</span>
+              <span class="url">xxsexy’s channel</span>
+            </span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="link-card"
+             href="https://www.dailymotion.com/user/chris.pjf350"
+             target="_blank" rel="noopener noreferrer">
+            <span class="link-info">
+              <span class="site-name">Dailymotion</span>
+              <span class="url">Chris’s profile</span>
+            </span>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="footer">
+      <a class="exit-link" href="../../your%20favorite.html">Exit</a>
+    </div>
+  </main>
 </body>
 </html>

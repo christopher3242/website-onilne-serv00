@@ -5,10 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Welcome in Wix</title>
 <style>
+  * {
+    box-sizing: border-box;
+  }
+
   body {
     background: linear-gradient(135deg, #89f7fe, #66a6ff);
-    font-family: 'Arial', sans-serif;
-    margin: 20px;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 32px 20px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -17,71 +22,78 @@
 
   .container {
     background-color: #ffffff;
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-    max-width: 500px;
+    padding: 32px;
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(0, 35, 80, 0.18);
+    max-width: 620px;
     width: 100%;
   }
 
   h2 {
     font-size: 2em;
     text-align: center;
-    margin-bottom: 20px;
-    color: #333;
+    margin: 0 0 24px;
+    color: #253247;
     text-decoration: underline;
+    text-decoration-color: #4CAF50;
+    text-underline-offset: 7px;
   }
 
   table {
     width: 100%;
     border-collapse: separate;
-    border-radius: 10px;
+    border-spacing: 0;
+    border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   }
 
-  th, td {
-    padding: 12px;
-    border: 1px solid #ddd;
-  }
-
-  th {
-    background-color: #4CAF50;
-    color: #fff;
-    font-size: 1.2em;
-    text-align: left;
-  }
-
   td {
-    background-color: #fff;
+    padding: 16px;
+    border: 1px solid #e1e7ed;
+    background-color: #fff1;
+    line-height: 1.6;
+    vertical-align: top;
+  }
+
+  td:first-child {
+    width: 34%;
+    color: #344256;
   }
 
   a {
     color: #007BFF;
     text-decoration: none;
-    transition: color 0.3s, transform 0.2s;
+    transition: color 0.2s, background-color 0.2s, box-shadow 0.2s;
+  }
+
+  td a {
+    overflow-wrap: anywhere;
   }
 
   a:hover {
     color: #0056b3;
-    transform: translateY(-2px);
   }
 
   .exit-link {
     display: flex;
     justify-content: center;
-    margin-top: 30px;
+    margin-top: 28px;
   }
 
   .exit-link a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 140px;
+    min-height: 48px;
     background-color: #007BFF;
     color: #fff;
     padding: 12px 25px;
     border-radius: 8px;
-    font-size: 1.1em;
+    font-size: 1.05em;
     font-weight: bold;
     text-decoration: none;
-    transition: background-color 0.3s, box-shadow 0.2s;
   }
 
   .exit-link a:hover {
@@ -89,17 +101,40 @@
     box-shadow: 0 4px 10px rgba(0,0,0,0.2);
   }
 
-  /* Responsive adjustments */
-  @media(max-width: 600px) {
+  @media (max-width: 600px) {
     body {
-      padding: 10px;
+      padding: 16px 12px;
+      align-items: flex-start;
     }
+
+    .container {
+      padding: 22px 16px;
+      border-radius: 14px;
+    }
+
     h2 {
-      font-size: 1.8em;
+      font-size: 1.65em;
+      margin-bottom: 20px;
     }
-    .exit-link a {
-      padding: 10px 20px;
-      font-size: 1em;
+
+    td {
+      padding: 12px 10px;
+      font-size: 0.95em;
+    }
+
+    td:first-child {
+      width: 38%;
+    }
+
+    .exit-link {
+      margin-top: 22px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    td {
+      padding: 10px 8px;
+      font-size: 0.88em;
     }
   }
 </style>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#121824" />
+<title>Voice Recorder</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font-family: Arial, sans-serif;
+    background: #121824;
+    color: #f4f7fb;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 32px 20px max(32px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  main {
+    width: min(100%, 760px);
+    text-align: center;
+  }
+
+  h1 { margin: 8px 0 12px; font-size: clamp(1.5rem, 5vw, 2.2rem); }
+  .hint { margin: 0 0 24px; color: #b7c2d0; line-height: 1.5; }
+
+  #duration {
+    margin: 0 0 12px;
+    font-size: clamp(2rem, 9vw, 3rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  #progressContainer {
+    height: 10px;
+    margin: 0 auto 20px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #303b4b;
+  }
+
+  #progressBar {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #31d6d0;
+    transition: width 0.15s linear;
+  }
+
+  #visualizer {
+    display: block;
+    width: 100%;
+    height: clamp(120px, 30vw, 180px);
+    margin: 0 auto 20px;
+    border: 1px solid #303b4b;
+    border-radius: 12px;
+    background: #192230;
+  }
+
+  .visualizer-colors {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -8px 0 20px;
+  }
+
+  .color-choice {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 2px solid transparent;
+    background: #303b4b;
+  }
+
+  .color-choice[aria-pressed="true"] { border-color: #fff; }
+  .color-choice:hover:not(:disabled) { filter: brightness(1.2); }
+  .color-picker:focus-within { outline: 3px solid #7ce9e4; outline-offset: 3px; }
+  .color-choice[data-color="#31d6d0"] { background: #167f7c; }
+  .color-choice[data-color="#4b9bff"] { background: #1769d2; }
+  .color-choice[data-color="#b47aff"] { background: #7043a6; }
+  .color-choice[data-color="#ff596b"] { background: #a92f40; }
+  .color-choice[data-color="#ff9f43"] { background: #a95d15; }
+  .color-choice[data-color="#ffd43b"] { background: #806500; }
+
+  .color-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #303b4b;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .color-picker input {
+    width: 40px;
+    height: 32px;
+    padding: 2px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  button {
+    min-height: 48px;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 8px;
+    background: #1769d2;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:hover:not(:disabled) { background: #2580ed; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #7ce9e4; outline-offset: 3px; }
+  button:disabled { background: #495465; color: #c2cad4; cursor: not-allowed; }
+  #stopBtn { background: #c43c4b; }
+  #stopBtn:hover:not(:disabled) { background: #e34b5b; }
+
+  #recordingIndicator {
+    min-height: 24px;
+    margin-top: 16px;
+    color: #ff6978;
+    font-weight: 700;
+  }
+
+  #audioPlayback { display: block; width: 100%; margin: 20px auto 0; }
+  #status { min-height: 24px; margin: 12px 0 0; color: #b7c2d0; }
+
+  .exit-link {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #303b4b;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .exit-link:hover { background: #435167; }
+
+  @media (max-width: 480px) {
+    body { padding: 24px 16px max(24px, env(safe-area-inset-bottom)); }
+    .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+    button { width: 100%; padding: 12px 8px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice Recorder</h1>
+  <p class="hint">Record up to 30 seconds. Allow microphone access when prompted.</p>
+  <div id="duration" aria-live="off">00:00</div>
+  <div id="progressContainer" role="progressbar" aria-label="Recording progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
+    <div id="progressBar"></div>
+  </div>
+  <canvas id="visualizer" aria-label="Audio level visualizer"></canvas>
+  <div class="visualizer-colors" role="group" aria-label="Choose visualizer color">
+    <button class="color-choice" type="button" data-color="#31d6d0" aria-pressed="true">Teal</button>
+    <button class="color-choice" type="button" data-color="#4b9bff" aria-pressed="false">Blue</button>
+    <button class="color-choice" type="button" data-color="#b47aff" aria-pressed="false">Purple</button>
+    <button class="color-choice" type="button" data-color="#ff596b" aria-pressed="false">Red</button>
+    <button class="color-choice" type="button" data-color="#ff9f43" aria-pressed="false">Orange</button>
+    <button class="color-choice" type="button" data-color="#ffd43b" aria-pressed="false">Yellow</button>
+    <label class="color-picker" for="colorPicker">Custom
+      <input id="colorPicker" type="color" value="#31d6d0" aria-label="Choose a custom visualizer color" />
+    </label>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn" type="button">Start Recording</button>
+    <button id="pauseBtn" type="button" disabled>Pause Recording</button>
+    <button id="stopBtn" type="button" disabled>Stop Recording</button>
+    <button id="resetBtn" type="button" disabled>Reset</button>
+  </div>
+
+  <div id="recordingIndicator" role="status" aria-live="polite"></div>
+  <p id="status" role="status" aria-live="polite">Ready to record.</p>
+  <audio id="audioPlayback" controls hidden></audio>
+  <a href="../../your%20favorite.html" class="exit-link">Exit</a>
+</main>
+
+<script>
+const MAX_DURATION = 30;
+let mediaRecorder = null;
+let microphoneStream = null;
+let audioContext = null;
+let analyser = null;
+let animationId = null;
+let timerInterval = null;
+let chunks = [];
+let visualizerColor = '#31d6d0';
+let elapsedBeforePause = 0;
+let recordingStartedAt = 0;
+let isPaused = false;
+let playbackUrl = null;
+
+const startBtn = document.getElementById('startBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const stopBtn = document.getElementById('stopBtn');
+const resetBtn = document.getElementById('resetBtn');
+const audioPlayback = document.getElementById('audioPlayback');
+const canvas = document.getElementById('visualizer');
+const ctx = canvas.getContext('2d');
+const durationDisplay = document.getElementById('duration');
+const progressBar = document.getElementById('progressBar');
+const progressContainer = document.getElementById('progressContainer');
+const recordingIndicator = document.getElementById('recordingIndicator');
+const statusMessage = document.getElementById('status');
+const colorPicker = document.getElementById('colorPicker');
+const colorChoices = document.querySelectorAll('.color-choice');
+
+function elapsedSeconds() {
+  const currentRun = isPaused ? 0 : (Date.now() - recordingStartedAt) / 1000;
+  return Math.min(MAX_DURATION, elapsedBeforePause + currentRun);
+}
+
+function updateDuration(seconds = elapsedSeconds()) {
+  const total = Math.floor(seconds);
+  const minutes = Math.floor(total / 60).toString().padStart(2, '0');
+  const remainder = (total % 60).toString().padStart(2, '0');
+  durationDisplay.textContent = `${minutes}:${remainder}`;
+  const percent = (seconds / MAX_DURATION) * 100;
+  progressBar.style.width = `${percent}%`;
+  progressContainer.setAttribute('aria-valuenow', Math.floor(seconds).toString());
+}
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * scale);
+  canvas.height = Math.round(rect.height * scale);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  drawIdleLine();
+}
+
+function drawIdleLine() {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  ctx.clearRect(0, 0, width, height);
+  ctx.strokeStyle = '#435167';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, height / 2);
+  ctx.lineTo(width, height / 2);
+  ctx.stroke();
+}
+
+function draw() {
+  if (!analyser) return;
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const values = new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(values);
+  ctx.clearRect(0, 0, width, height);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = visualizerColor;
+  ctx.beginPath();
+  const sliceWidth = width / values.length;
+
+  for (let i = 0; i < values.length; i++) {
+    const x = i * sliceWidth;
+    const y = (values[i] / 255) * height;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+
+  ctx.stroke();
+  animationId = requestAnimationFrame(draw);
+}
+
+function stopVisualizer() {
+  if (animationId !== null) cancelAnimationFrame(animationId);
+  animationId = null;
+  analyser = null;
+  drawIdleLine();
+}
+
+async function prepareRecorder() {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    throw new Error('Audio recording is not supported by this browser.');
+  }
+
+  microphoneStream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+  });
+
+  const supportedTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+  const mimeType = supportedTypes.find(type => MediaRecorder.isTypeSupported(type));
+  mediaRecorder = mimeType ? new MediaRecorder(microphoneStream, { mimeType }) : new MediaRecorder(microphoneStream);
+  chunks = [];
+
+  mediaRecorder.ondataavailable = event => {
+    if (event.data && event.data.size > 0) chunks.push(event.data);
+  };
+  mediaRecorder.onstop = finishRecording;
+
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (AudioContextClass) {
+    audioContext = audioContext || new AudioContextClass();
+    if (audioContext.state === 'suspended') await audioContext.resume();
+    const source = audioContext.createMediaStreamSource(microphoneStream);
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 256;
+    source.connect(analyser);
+    draw();
+  }
+}
+
+function cleanupMicrophone() {
+  if (microphoneStream) {
+    microphoneStream.getTracks().forEach(track => track.stop());
+    microphoneStream = null;
+  }
+  if (audioContext && audioContext.state === 'running') audioContext.suspend().catch(() => {});
+}
+
+function finishRecording() {
+  const type = mediaRecorder?.mimeType || chunks[0]?.type || 'audio/webm';
+  if (chunks.length) {
+    const blob = new Blob(chunks, { type });
+    if (playbackUrl) URL.revokeObjectURL(playbackUrl);
+    playbackUrl = URL.createObjectURL(blob);
+    audioPlayback.src = playbackUrl;
+    audioPlayback.hidden = false;
+    statusMessage.textContent = 'Recording ready to play.';
+  } else {
+    statusMessage.textContent = 'No audio was captured. Please try again.';
+  }
+  chunks = [];
+  cleanupMicrophone();
+}
+
+function stopRecording(reachedLimit = false) {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  stopVisualizer();
+  isPaused = false;
+  recordingIndicator.textContent = '';
+  startBtn.disabled = false;
+  pauseBtn.disabled = true;
+  stopBtn.disabled = true;
+  resetBtn.disabled = false;
+  pauseBtn.textContent = 'Pause Recording';
+  if (reachedLimit) statusMessage.textContent = 'Maximum recording duration reached.';
+}
+
+async function startRecording() {
+  startBtn.disabled = true;
+  statusMessage.textContent = 'Requesting microphone access…';
+  try {
+    await prepareRecorder();
+    elapsedBeforePause = 0;
+    isPaused = false;
+    recordingStartedAt = Date.now();
+    mediaRecorder.start();
+    updateDuration(0);
+    startBtn.disabled = true;
+    pauseBtn.disabled = false;
+    stopBtn.disabled = false;
+    resetBtn.disabled = true;
+    recordingIndicator.textContent = 'Recording…';
+    statusMessage.textContent = 'Microphone is recording.';
+    timerInterval = setInterval(() => {
+      const elapsed = elapsedSeconds();
+      updateDuration(elapsed);
+      if (elapsed >= MAX_DURATION) stopRecording(true);
+    }, 100);
+  } catch (error) {
+    cleanupMicrophone();
+    mediaRecorder = null;
+    startBtn.disabled = false;
+    statusMessage.textContent = error.name === 'NotAllowedError'
+      ? 'Microphone access was denied. Allow microphone access in your browser settings and try again.'
+      : `Could not start recording: ${error.message || error}`;
+  }
+}
+
+function resetRecorder() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  cleanupMicrophone();
+  stopVisualizer();
+  elapsedBeforePause = 0;
+  isPaused = false;
+  updateDuration(0);
+  if (playbackUrl) URL.revokeObjectURL(playbackUrl);
+  playbackUrl = null;
+  audioPlayback.removeAttribute('src');
+  audioPlayback.load();
+  audioPlayback.hidden = true;
+  recordingIndicator.textContent = '';
+  statusMessage.textContent = 'Ready to record.';
+  startBtn.disabled = false;
+  pauseBtn.disabled = true;
+  stopBtn.disabled = true;
+  resetBtn.disabled = true;
+  pauseBtn.textContent = 'Pause Recording';
+  mediaRecorder = null;
+  chunks = [];
+}
+
+pauseBtn.addEventListener('click', () => {
+  if (!mediaRecorder) return;
+  if (mediaRecorder.state === 'recording') {
+    elapsedBeforePause = elapsedSeconds();
+    mediaRecorder.pause();
+    isPaused = true;
+    pauseBtn.textContent = 'Resume Recording';
+    recordingIndicator.textContent = 'Recording paused';
+    statusMessage.textContent = 'Recording is paused.';
+    updateDuration(elapsedBeforePause);
+  } else if (mediaRecorder.state === 'paused') {
+    mediaRecorder.resume();
+    isPaused = false;
+    recordingStartedAt = Date.now();
+    pauseBtn.textContent = 'Pause Recording';
+    recordingIndicator.textContent = 'Recording…';
+    statusMessage.textContent = 'Microphone is recording.';
+  }
+});
+
+colorChoices.forEach(button => {
+  button.addEventListener('click', () => {
+    visualizerColor = button.dataset.color;
+    colorPicker.value = visualizerColor;
+    colorChoices.forEach(choice => {
+      choice.setAttribute('aria-pressed', String(choice === button));
+    });
+    if (!analyser) drawIdleLine();
+  });
+});
+
+colorPicker.addEventListener('input', () => {
+  visualizerColor = colorPicker.value;
+  colorChoices.forEach(choice => choice.setAttribute('aria-pressed', 'false'));
+  if (!analyser) drawIdleLine();
+});
+
+startBtn.addEventListener('click', startRecording);
+stopBtn.addEventListener('click', () => stopRecording());
+resetBtn.addEventListener('click', resetRecorder);
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+</script>
+</body>
+</html>

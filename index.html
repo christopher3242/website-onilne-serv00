@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Welcome xxxsexy</title>
 <!-- Favicon with base64 data URI -->
-<link href="data:image/x-icon;base64,AAABAAEAEBAQAAEABAAoAQAAFgAAACgAAAAQAAAAIAAAAAEABAAAAAAAgAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAA/3sAAOX/AABmAP8A/4QAAAD/VQD/AG8AAN3/AP8AUQCu/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIiIhEMzAAAAiIRERVMAAACIRERVEwAAAIhERVETAAAAiERVUSMAAACESVVSIwAAAIRJVmIjAAAAhEmWYiMAAACEeZZiIwAAAIh2ZmIjAAAAd3MzMzMAAAAAAAAAAAAAAAAAAAAAAAD//wAA//8AAP//AADADwAAwA8AAMAPAADADwAAwA8AAMAPAADADwAAwA8AAMAPAADADwAAwA8AAP//AAD//wAA" rel="icon" type="image/x-icon" />
+<link href="data:image/x-icon;base64,AAABAAEAEBAQAAEABAAoAQAAFgAAACgAAAAQAAAAIAAAAAEABAAAAAAAgAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAP9EAACz/wBmXhYA/2IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAREREAAAAAABBERQAAAAAAEESFAREAAAAQRIkBBQAAABBEiRBFAAAAEEiJBEUAAAAQSIjEhQAAABBIiMiFAAAAEEiIzMzAAAAQSITERQAAABBIRNERAAAAEREQ0AAAAAAAAAAAAAAD//wAA//8AAP//AADgfwAA4H8AAOBHAADgRwAA4AcAAOAHAADgBwAA4AcAAOAHAADgBwAA4AcAAOA/AAD//wAA" rel="icon" type="image/x-icon">
 <!-- Animate.css -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
 <style>
@@ -49,7 +49,7 @@
     max-width: 500px;
     --p: 40px;
     clip-path: polygon(var(--p) 0,100% 0,calc(100% - var(--p)) 100%,0 100%);
-    aspect-ratio: 5/2;
+    min-height: 260px;
     background-color: rgba(83, 15, 133, 0.966);
     border-radius: 10px;
     box-shadow: 0 4 30px rgba(255, 54, 211, 0.91);
@@ -97,6 +97,27 @@
     box-shadow: 0 6px 15px rgba(0,0,0,0.3);
   }
 
+  /* PIN controls */
+  .pin-section {
+    display: none;
+    width: 100%;
+    margin-top: 1rem;
+  }
+  .pin-section label {
+    display: block;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+  .pin-section input {
+    box-sizing: border-box;
+    width: min(100%, 180px);
+    padding: 0.7rem;
+    border: 2px solid #ff85f5;
+    border-radius: 8px;
+    font-size: 1rem;
+    text-align: center;
+  }
+
   /* Progress bar styles */
   .progress-container {
     width: 100%;
@@ -128,6 +149,98 @@
     .loading-message h1 { font-size: 1.5rem; }
     .button { padding: 1.2vh 2vw; font-size: 0.9rem; }
   }
+
+  /* Responsive sizing for desktop, Android, and other small screens */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    min-height: 100%;
+    background: #000;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow-x: hidden;
+    background: radial-gradient(ellipse at top, #28102f 0%, #000 70%);
+  }
+
+  .overlay {
+    min-height: 100vh;
+    min-height: 100svh;
+    height: auto;
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    overflow-y: auto;
+    background: linear-gradient(135deg, #4e204b 0%, #794b14 100%);
+  }
+
+  .loading-message {
+    width: min(100%, 560px);
+    min-height: 0;
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    gap: clamp(1rem, 3vh, 1.5rem);
+    background: linear-gradient(145deg, rgba(103, 25, 143, 0.98), rgba(63, 18, 99, 0.98));
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 28px rgba(255, 54, 211, 0.22);
+  }
+
+  .loading-message h1 {
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+    line-height: 1.15;
+  }
+
+  .loading-message p {
+    max-width: 42ch;
+    font-size: clamp(1rem, 2.5vw, 1.1rem);
+    line-height: 1.6;
+  }
+
+  .button {
+    min-height: 48px;
+    padding: 0.8rem 1.5rem;
+    font-weight: 700;
+    touch-action: manipulation;
+  }
+
+  .pin-section input {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .pin-section label { line-height: 1.5; }
+
+  .progress-container {
+    height: 12px;
+    margin-top: 0.5rem;
+  }
+
+  #loading-text {
+    margin-top: 0.25rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 600px) {
+    .loading-message {
+      --p: 18px;
+      border-radius: 14px;
+      clip-path: polygon(var(--p) 0, 100% 0, calc(100% - var(--p)) 100%, 0 100%);
+    }
+
+    .loading-message p { margin-bottom: 0; }
+  }
+
+  @media (max-height: 560px) and (orientation: landscape) {
+    .overlay { align-items: flex-start; }
+    .loading-message { margin-top: 4.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -137,7 +250,13 @@
   <div class="loading-message animate__animated animate__jackInTheBox" id="message-box">
     <h1>Welcome!</h1>
     <p>Would you like a link? Of course! Choose whatever you'd like. We are open today and available 24/7.</p>
-    <button class="button" id="holdButton">Click and Hold</button>
+    <button class="button" id="holdButton">Click Me</button>
+    <div class="pin-section" id="pinSection">
+      <label for="pinInput">Enter PIN code</label>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="pinFeedback">
+      <button class="button" id="pinButton" type="button">Submit PIN</button>
+      <p id="pinFeedback" aria-live="polite"></p>
+    </div>
     <div class="progress-container" id="progressContainer">
       <div class="progress-bar" id="progressBar"></div>
     </div>
@@ -150,79 +269,65 @@
   const progressBar = document.getElementById('progressBar');
   const progressContainer = document.getElementById('progressContainer');
   const loadingText = document.getElementById('loading-text');
+  const pinSection = document.getElementById('pinSection');
+  const pinInput = document.getElementById('pinInput');
+  const pinFeedback = document.getElementById('pinFeedback');
+  const pinButton = document.getElementById('pinButton');
 
+  const loadingDuration = 1998;
   let progressInterval = null;
-  const holdDuration = 3000; // 3 seconds
 
-  function startLoading() {
+  function startLoading(onComplete, message) {
     if (progressInterval) return;
     progressBar.style.width = '0%';
     progressContainer.style.display = 'block';
+    loadingText.textContent = message;
     loadingText.style.display = 'block';
 
     const startTime = Date.now();
-
     progressInterval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / holdDuration, 1);
+      const progress = Math.min((Date.now() - startTime) / loadingDuration, 1);
       progressBar.style.width = (progress * 100) + '%';
 
       if (progress >= 1) {
         clearInterval(progressInterval);
         progressInterval = null;
-        window.location.href = 'your favorite.html'; // Change URL here
-        resetLoading();
+        progressContainer.style.display = 'none';
+        loadingText.style.display = 'none';
+        onComplete();
       }
-    }, 100);
+    }, 50);
   }
 
-  function cancelLoading() {
-    if (progressInterval) {
-      clearInterval(progressInterval);
-      progressInterval = null;
-    }
-    resetLoading();
-  }
-
-  function resetLoading() {
-    progressBar.style.width = '0%';
-    progressContainer.style.display = 'none';
-    loadingText.style.display = 'none';
-  }
-
-  // Pointer events work consistently for mouse, touch, and stylus input.
-  holdButton.addEventListener('pointerdown', (event) => {
-    if (event.button !== undefined && event.button !== 0) return;
-    event.preventDefault();
-    holdButton.setPointerCapture?.(event.pointerId);
-    startLoading();
+  holdButton.addEventListener('click', () => {
+    holdButton.disabled = true;
+    holdButton.style.display = 'none';
+    startLoading(() => {
+      pinSection.style.display = 'block';
+      pinInput.focus();
+    }, 'Loading, please wait...');
   });
 
-  function finishPointer(event) {
-    event.preventDefault();
-    if (holdButton.hasPointerCapture?.(event.pointerId)) {
-      holdButton.releasePointerCapture(event.pointerId);
+  function submitPin() {
+    if (pinInput.value !== '1998') {
+      pinFeedback.textContent = 'Incorrect PIN. Please try again.';
+      pinInput.focus();
+      return;
     }
-    cancelLoading();
+
+    pinFeedback.textContent = '';
+    pinButton.disabled = true;
+    pinInput.disabled = true;
+    startLoading(() => {
+      window.location.href = 'your favorite.html'; // Change URL here
+    }, 'PIN accepted. Loading...');
   }
 
-  holdButton.addEventListener('pointerup', finishPointer);
-  holdButton.addEventListener('pointercancel', finishPointer);
-  holdButton.addEventListener('lostpointercapture', cancelLoading);
+  pinButton.addEventListener('click', submitPin);
+  pinInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') submitPin();
+  });
 
-  // Support holding the button with the keyboard as well.
-  holdButton.addEventListener('keydown', (event) => {
-    if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
-      event.preventDefault();
-      startLoading();
-    }
-  });
-  holdButton.addEventListener('keyup', (event) => {
-    if (event.key === ' ' || event.key === 'Enter') {
-      event.preventDefault();
-      cancelLoading();
-    }
-  });
 </script>
 </body>
 </html>

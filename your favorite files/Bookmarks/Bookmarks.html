@@ -88,7 +88,7 @@
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
     transition: max-height 0.5s ease, opacity 0.5s ease, padding 0.5s ease, margin 0.5s ease;
     overflow: hidden;
-    max-height: 500px;
+    max-height: 1200px;
     opacity: 1;
   }
   .section-content.hidden {
@@ -134,15 +134,10 @@
 <script>
   function toggleVisibility(id, button) {
     const section = document.getElementById(id);
-    if (section.classList.contains('hidden')) {
-      section.classList.remove('hidden');
-      button.textContent = "Hide";
-      section.setAttribute('aria-hidden', 'false');
-    } else {
-      section.classList.add('hidden');
-      button.textContent = "Show";
-      section.setAttribute('aria-hidden', 'true');
-    }
+    const isHidden = section.classList.toggle('hidden');
+    button.textContent = isHidden ? "Show" : "Hide";
+    button.setAttribute('aria-expanded', String(!isHidden));
+    section.setAttribute('aria-hidden', String(isHidden));
   }
 </script>
 </head>
@@ -159,31 +154,34 @@
 
 <!-- PC Section with Toggle Button -->
 <div class="section-header" role="region" aria-labelledby="pcHeader">
-  <h3 id="pcHeader">PC:</h3>
+  <h3 id="pcHeader">PC: Save a bookmark</h3>
   <button class="toggle-button" aria-controls="pcContent" aria-expanded="false" onclick="toggleVisibility('pcContent', this)">Show</button>
 </div>
 <div id="pcContent" class="section-content hidden" aria-hidden="true">
-  <ul>
-    <li><strong>Google:</strong> Search on xxsexy.serv00.net and add to the "name" folder with a "done" button.</li>
-    <li><strong>Microsoft Edge:</strong> Search on xxsexy.serv00.net and add favorites to the "name" folder with a "done" button.</li>
-    <li><strong>Firefox:</strong> Click favorites or bookmarks list & right-click in the "name" folder with a "done" button.</li>
-    <li><strong>DuckDuckGo:</strong> Bookmarked websites accessible via the bookmarks bar or new tab page.</li>
-    <li><strong>Opera:</strong> Organize and customize visual bookmarks in Opera.</li>
-  </ul>
+  <ol>
+    <li>Open <strong>xxsexy.serv00.net</strong> and find the page or item you want to save.</li>
+    <li>Use the page's bookmark or save option. Enter the folder name you want (for example, <strong>name</strong>), then select <strong>Done</strong>.</li>
+    <li>To save the website itself in your browser, press <kbd>Ctrl</kbd> + <kbd>D</kbd> (or <kbd>⌘</kbd> + <kbd>D</kbd> on Mac), choose a bookmarks folder, and save.</li>
+  </ol>
+  <p><strong>Browser tip:</strong> In Chrome, Edge, Firefox, or Opera, use the star/bookmark control in the address bar to add the current page. Open the browser's bookmarks menu to organize or revisit it.</p>
 </div>
 
 <!-- Mobile Section -->
 <h3>Mobile:</h3>
-<p>"Add to home screen" to xxsexy.serv00.net</p>
+<p>Save the site in your browser, or add it to your home screen for quicker access.</p>
 <div class="section-header" role="region" aria-labelledby="mobileHeader">
-  <h3 id="mobileHeader">Android &amp; iPhone:</h3>
+  <h3 id="mobileHeader">Android: Save and open bookmarks</h3>
   <button class="toggle-button" aria-controls="mobileInstructions" aria-expanded="false" onclick="toggleVisibility('mobileInstructions', this)">Show</button>
 </div>
 <div id="mobileInstructions" class="section-content hidden" aria-hidden="true">
-  <ul>
-    <li>Android: Go to xxsexy.serv00.net and add to home screen.</li>
-    <li>iPhone: Tap Share in the bottom toolbar, then "Add to Home Screen". Enter a name and tap Add.</li>
-  </ul>
+  <ol>
+    <li>Open <strong>xxsexy.serv00.net</strong> in your browser and find the page or item you want to keep.</li>
+    <li>To save an item on the site, choose its bookmark or save option, enter a folder name, and tap <strong>Done</strong>.</li>
+    <li>To bookmark the website in your browser, open the browser menu (usually <strong>⋮</strong>) and tap the star or <strong>Add bookmark</strong>. Choose a folder if prompted.</li>
+    <li>To add a shortcut to your home screen, open the menu and select <strong>Add to Home screen</strong> or <strong>Install app</strong>, then confirm.</li>
+    <li>To find a saved browser bookmark later, open the menu and tap <strong>Bookmarks</strong> (in Chrome, you can also use the bookmarks menu).</li>
+  </ol>
+  <p>Menu labels can vary slightly between Chrome, Samsung Internet, Firefox, and other Android browsers.</p>
 </div>
 
 <!-- TV Section -->

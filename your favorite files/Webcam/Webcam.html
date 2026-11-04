@@ -5,28 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Webcam with Flashlight & Preview</title>
 <style>
+  * { box-sizing: border-box; }
   body {
     font-family: 'Helvetica Neue', Arial, sans-serif;
     margin: 0;
-    padding: 20px;
+    padding: clamp(12px, 3vw, 28px);
+    min-height: 100vh;
     background: #f0f0f0;
     display: flex;
     flex-direction: column;
     align-items: center;
   }
   h2 {
-    margin-bottom: 15px;
-    font-size: 1.8em;
+    margin: 0 0 15px;
+    font-size: clamp(1.25rem, 4vw, 1.8rem);
     color: #333;
+    text-align: center;
   }
   video {
+    display: block;
     width: 100%;
-    max-width: 700px;
-    height: auto;
+    max-width: 900px;
+    max-height: 68vh;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
     border-radius: 10px;
     border: 2px solid #444;
     background: #000;
   }
+  .camera-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: min(100%, 900px);
+    margin-top: 14px;
+  }
+  .camera-picker select {
+    flex: 1 1 240px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    font: inherit;
+    border: 1px solid #aaa;
+    border-radius: 8px;
+    background: #fff;
+  }
+  .camera-picker button { background: #495057; }
+  .camera-picker button:hover { background: #343a40; }
   .buttons {
     margin-top: 20px;
     display: flex;
@@ -36,15 +63,23 @@
   }
   button, a.btn {
     padding: 12px 20px;
+    font: inherit;
     font-size: 1em;
     border: none;
     border-radius: 8px;
     cursor: pointer;
     color: #fff;
-    transition: background-color 0.3s, transform 0.2s;
+    transition: background-color 0.2s, transform 0.2s;
     min-width: 120px;
+    min-height: 44px;
     text-align: center;
+    touch-action: manipulation;
   }
+  button:focus-visible, a.btn:focus-visible, input:focus-visible {
+    outline: 3px solid #174ea6;
+    outline-offset: 3px;
+  }
+  button:active { transform: scale(0.97); }
   a.btn {
     text-decoration: none;
   }
@@ -61,6 +96,24 @@
   .preview:hover { background: #59359b; }
   .exit { background: #6c757d; }
   .exit:hover { background: #5a6268; }
+  .record { background: #e83e8c; }
+  .record:hover { background: #c82366; }
+  .record:disabled, .stop-recording:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .stop-recording { background: #343a40; }
+  .stop-recording:hover:not(:disabled) { background: #23272b; }
+  #recordingStatus {
+    min-height: 1.5em;
+    margin: 12px 0 0;
+    text-align: center;
+    color: #333;
+  }
+  #downloadRecording {
+    display: inline-block;
+    margin-top: 8px;
+  }
 
   /* Hold button styling */
   #holdBtn {
@@ -68,6 +121,9 @@
     padding: 14px 28px;
     font-size: 1.1em;
     border-radius: 8px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
   }
 
   /* Hold duration input */
@@ -99,11 +155,18 @@
     z-index: 9999;
     padding: 20px;
   }
-  #overlay img {
+  #overlay img,
+  #overlay video {
     max-width: 90%;
     max-height: 80%;
     border-radius: 10px;
     margin-bottom: 20px;
+    background: #000;
+  }
+  #overlay video {
+    width: min(900px, 90vw);
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
   }
   #overlay button {
     margin: 8px;
@@ -117,25 +180,44 @@
   #downloadPreview:hover { background: #218838; }
   #closePreview { background: #dc3545; color: #fff; }
   #closePreview:hover { background: #a71d2a; }
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    .buttons { width: 100%; gap: 8px; }
+    .buttons button, .buttons a.btn { flex: 1 1 calc(50% - 8px); min-width: 0; padding: 11px 8px; }
+    #overlay { padding: 12px; }
+    #overlay img, #overlay video { max-width: 100%; max-height: 75vh; }
+  }
 </style>
 </head>
 <body>
 
 <h2>Webcam with Flashlight, Hold Preview & Camera Preview</h2>
-<video id="video" autoplay playsinline></video>
+<video id="video" autoplay muted playsinline></video>
+
+<div class="camera-picker">
+  <label for="cameraSelect">Video camera list:</label>
+  <select id="cameraSelect" aria-label="Select video camera; selecting one switches cameras">
+    <option value="">Default camera</option>
+  </select>
+  <button id="refreshCamerasBtn" type="button">Refresh list</button>
+</div>
 
 <div class="buttons">
   <a href="../../your%20favorite.html" class="btn exit">Exit</a>
   <button id="startBtn" class="btn start">Start Camera</button>
   <button id="stopBtn" class="btn stop">Stop Camera</button>
-  <button id="switchBtn" class="btn switch">Switch Camera</button>
+  <button id="switchBtn" class="btn switch" aria-label="Switch between front and rear cameras">Switch Front/Rear</button>
   <button id="flashlightBtn" class="btn flashlight">Toggle Flashlight</button>
   <button id="previewCameraBtn" class="btn preview">Preview Camera</button>
+  <button id="recordBtn" class="btn record">Record Video + Audio</button>
+  <button id="stopRecordingBtn" class="btn stop-recording" disabled>Stop Recording</button>
 </div>
+<p id="recordingStatus" role="status" aria-live="polite">Ready to record.</p>
+<a id="downloadRecording" class="btn start" hidden>Download Video</a>
 
 <div id="holdDurationContainer">
   <label for="holdDurationInput">Hold Duration (sec): </label>
-  <input type="text" id="holdDurationInput" value="3" />
+  <input type="number" id="holdDurationInput" value="3" min="1" max="60" inputmode="numeric" />
 </div>
 
 <div style="margin-top:15px; text-align:center;">
@@ -144,7 +226,8 @@
 
 <!-- Overlay for static preview -->
 <div id="overlay" role="dialog" aria-modal="true">
-  <img id="previewImg" src="" alt="Preview" />
+  <img id="previewImg" src="" alt="Camera snapshot" />
+  <video id="previewVideo" autoplay muted playsinline hidden aria-label="Live camera preview"></video>
   <div>
     <button id="downloadPreview">Download PNG</button>
     <button id="closePreview">Close</button>
@@ -153,6 +236,8 @@
 
 <script>
 const video = document.getElementById('video');
+const cameraSelect = document.getElementById('cameraSelect');
+const refreshCamerasBtn = document.getElementById('refreshCamerasBtn');
 const startBtn = document.getElementById('startBtn');
 const stopBtn = document.getElementById('stopBtn');
 const switchBtn = document.getElementById('switchBtn');
@@ -161,12 +246,21 @@ const previewCameraBtn = document.getElementById('previewCameraBtn');
 const holdBtn = document.getElementById('holdBtn');
 const overlay = document.getElementById('overlay');
 const previewImg = document.getElementById('previewImg');
+const previewVideo = document.getElementById('previewVideo');
 const downloadBtn = document.getElementById('downloadPreview');
 const closeBtn = document.getElementById('closePreview');
 const holdDurationInput = document.getElementById('holdDurationInput');
+const recordBtn = document.getElementById('recordBtn');
+const stopRecordingBtn = document.getElementById('stopRecordingBtn');
+const recordingStatus = document.getElementById('recordingStatus');
+const downloadRecording = document.getElementById('downloadRecording');
 
 let stream = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordingUrl = null;
 let currentFacingMode = 'user';
+let selectedCameraId = '';
 let currentVideoTrack = null;
 let torchOn = false;
 let holdTimeout = null;
@@ -176,33 +270,90 @@ if (/Mobi|Android/i.test(navigator.userAgent)) {
   currentFacingMode = 'environment';
 }
 
-// Start camera
-async function startCamera() {
+// Refresh the list of cameras. Device labels become available after camera permission is granted.
+async function refreshCameraList() {
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  try {
+    const cameras = (await navigator.mediaDevices.enumerateDevices())
+      .filter(device => device.kind === 'videoinput');
+    const previousId = selectedCameraId;
+    cameraSelect.replaceChildren();
+
+    const defaultOption = document.createElement('option');
+    defaultOption.value = '';
+    defaultOption.textContent = 'Default camera';
+    cameraSelect.appendChild(defaultOption);
+
+    cameras.forEach((camera, index) => {
+      const option = document.createElement('option');
+      option.value = camera.deviceId;
+      option.textContent = camera.label || `Camera ${index + 1}`;
+      cameraSelect.appendChild(option);
+    });
+
+    if (previousId && cameras.some(camera => camera.deviceId === previousId)) {
+      cameraSelect.value = previousId;
+    } else if (currentVideoTrack) {
+      const activeId = currentVideoTrack.getSettings?.().deviceId;
+      if (activeId && cameras.some(camera => camera.deviceId === activeId)) {
+        selectedCameraId = activeId;
+        cameraSelect.value = activeId;
+      } else {
+        selectedCameraId = '';
+      }
+    } else {
+      selectedCameraId = '';
+    }
+  } catch (err) {
+    console.error('Unable to list cameras:', err);
+  }
+}
+
+// Start camera, optionally using a specific device from the camera list.
+async function startCamera(deviceId = selectedCameraId) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert('Camera access is not available in this browser. Use a supported browser over HTTPS.');
+    return;
+  }
   if (stream) stopCamera();
   try {
-    const constraints = { video: { facingMode: currentFacingMode } };
-    stream = await navigator.mediaDevices.getUserMedia(constraints);
+    const videoConstraints = deviceId
+      ? { deviceId: { exact: deviceId } }
+      : { facingMode: { ideal: currentFacingMode } };
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: videoConstraints });
     video.srcObject = stream;
     currentVideoTrack = stream.getVideoTracks()[0];
+    torchOn = false;
+    await video.play();
+    await refreshCameraList();
   } catch (err) {
-    alert('Error accessing camera: ' + err.message);
+    stopCamera();
+    alert('Unable to access the camera. Check browser permissions and try again. ' + err.message);
   }
 }
 
 // Stop camera
 function stopCamera() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') stopRecording();
   if (stream) {
     stream.getTracks().forEach(t => t.stop());
     stream = null;
-    currentVideoTrack = null;
-    video.srcObject = null;
   }
+  currentVideoTrack = null;
+  torchOn = false;
+  video.srcObject = null;
+  previewVideo.pause();
+  previewVideo.srcObject = null;
+  clearTimeout(holdTimeout);
+  holdTimeout = null;
 }
 
 // Switch camera
 function switchCamera() {
   currentFacingMode = (currentFacingMode === 'user') ? 'environment' : 'user';
-  startCamera();
+  selectedCameraId = '';
+  cameraSelect.value = '';
+  startCamera('');
 }
 
 // Toggle flashlight
@@ -211,7 +362,7 @@ async function toggleFlashlight() {
     alert('Start camera first');
     return;
   }
-  const cap = currentVideoTrack.getCapabilities();
+  const cap = currentVideoTrack.getCapabilities?.() || {};
   if (!cap.torch) {
     alert('Flashlight not supported on this device.');
     return;
@@ -236,27 +387,22 @@ async function turnOffFlashlight() {
   }
 }
 
-// Hold-to-capture logic
-holdBtn.onmousedown = () => {
-  const sec = parseInt(holdDurationInput.value) || 3;
+// Pointer events work for both mouse and touch input.
+holdBtn.onpointerdown = event => {
+  event.preventDefault();
+  const seconds = Math.min(60, Math.max(1, Number(holdDurationInput.value) || 3));
+  holdBtn.setPointerCapture?.(event.pointerId);
+  clearTimeout(holdTimeout);
   holdTimeout = setTimeout(() => {
+    holdTimeout = null;
     showPreview();
-  }, sec * 1000);
+  }, seconds * 1000);
 };
-holdBtn.onmouseup = () => {
+holdBtn.onpointerup = holdBtn.onpointercancel = () => {
   clearTimeout(holdTimeout);
   holdTimeout = null;
 };
-holdBtn.ontouchstart = () => {
-  const sec = parseInt(holdDurationInput.value) || 3;
-  holdTimeout = setTimeout(() => {
-    showPreview();
-  }, sec * 1000);
-};
-holdBtn.ontouchend = () => {
-  clearTimeout(holdTimeout);
-  holdTimeout = null;
-};
+holdBtn.oncontextmenu = event => event.preventDefault();
 
 // Show static preview
 function showPreview() {
@@ -264,22 +410,8 @@ function showPreview() {
     alert('Start camera first');
     return;
   }
-  const canvas = document.createElement('canvas');
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-  previewImg.src = canvas.toDataURL('image/png');
-  overlay.style.display = 'flex';
-
-  // Turn off flashlight if active
-  if (torchOn) turnOffFlashlight();
-}
-
-// Show live camera preview (snapshot)
-function showLivePreview() {
-  if (!stream) {
-    alert('Start camera first');
+  if (!video.videoWidth || !video.videoHeight) {
+    alert('The camera is still starting. Please try again in a moment.');
     return;
   }
   const canvas = document.createElement('canvas');
@@ -287,17 +419,42 @@ function showLivePreview() {
   canvas.height = video.videoHeight;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  previewVideo.pause();
+  previewVideo.srcObject = null;
+  previewVideo.hidden = true;
+  previewImg.hidden = false;
   previewImg.src = canvas.toDataURL('image/png');
   overlay.style.display = 'flex';
+
+  // Turn off flashlight if active
+  if (torchOn) turnOffFlashlight();
+}
+
+// Show a live feed from the active camera.
+function showLivePreview() {
+  if (!stream) {
+    alert('Start camera first');
+    return;
+  }
+  previewImg.hidden = true;
+  previewVideo.hidden = false;
+  previewVideo.srcObject = stream;
+  overlay.style.display = 'flex';
+  previewVideo.play().catch(err => console.error('Unable to play camera preview:', err));
 
   if (torchOn) turnOffFlashlight();
 }
 
-// Download PNG
+// Download the displayed snapshot or a frame from the live preview.
 downloadBtn.onclick = () => {
-  const dataUrl = previewImg.src;
+  const source = previewVideo.hidden ? previewImg : previewVideo;
+  if (!source.naturalWidth && !source.videoWidth) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = previewVideo.hidden ? source.naturalWidth : source.videoWidth;
+  canvas.height = previewVideo.hidden ? source.naturalHeight : source.videoHeight;
+  canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
   const a = document.createElement('a');
-  a.href = dataUrl;
+  a.href = canvas.toDataURL('image/png');
   a.download = `preview_${Date.now()}.png`;
   document.body.appendChild(a);
   a.click();
@@ -305,18 +462,98 @@ downloadBtn.onclick = () => {
 };
 
 // Close preview overlay
-closeBtn.onclick = () => { overlay.style.display = 'none'; };
+closeBtn.onclick = () => {
+  overlay.style.display = 'none';
+  previewVideo.pause();
+  previewVideo.srcObject = null;
+};
+
+// Record a video from the active camera stream.
+function startRecording() {
+  if (!stream) {
+    alert('Start camera first');
+    return;
+  }
+  if (!window.MediaRecorder) {
+    alert('Video recording is not supported in this browser.');
+    return;
+  }
+
+  const supportedTypes = [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4'
+  ];
+  const mimeType = supportedTypes.find(type => MediaRecorder.isTypeSupported?.(type));
+  if (!mimeType) {
+    recordingStatus.textContent = 'MP4 recording is not supported in this browser.';
+    alert('This browser cannot record MP4 video. Try a browser with native MP4 recording support.');
+    return;
+  }
+  try {
+    mediaRecorder = new MediaRecorder(stream, { mimeType });
+    recordedChunks = [];
+    downloadRecording.hidden = true;
+    if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+    recordingUrl = null;
+
+    mediaRecorder.ondataavailable = event => {
+      if (event.data && event.data.size > 0) recordedChunks.push(event.data);
+    };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'video/webm' });
+      if (blob.size > 0) {
+        recordingUrl = URL.createObjectURL(blob);
+        downloadRecording.href = recordingUrl;
+        downloadRecording.download = `recording_${Date.now()}.mp4`;
+        downloadRecording.hidden = false;
+        recordingStatus.textContent = 'Recording ready to download.';
+      } else {
+        recordingStatus.textContent = 'No video data was captured.';
+      }
+      mediaRecorder = null;
+      recordBtn.disabled = false;
+      stopRecordingBtn.disabled = true;
+    };
+    mediaRecorder.start();
+    recordBtn.disabled = true;
+    stopRecordingBtn.disabled = false;
+    recordingStatus.textContent = 'Recording…';
+  } catch (err) {
+    mediaRecorder = null;
+    recordingStatus.textContent = 'Could not start recording.';
+    alert('Unable to start video recording: ' + err.message);
+  }
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+    stopRecordingBtn.disabled = true;
+    recordingStatus.textContent = 'Preparing your video…';
+  }
+}
 
 // Event listeners
-startBtn.onclick = startCamera;
+startBtn.onclick = () => startCamera();
 stopBtn.onclick = stopCamera;
+cameraSelect.onchange = () => {
+  selectedCameraId = cameraSelect.value;
+  startCamera(selectedCameraId);
+};
+refreshCamerasBtn.onclick = refreshCameraList;
+if (navigator.mediaDevices?.addEventListener) {
+  navigator.mediaDevices.addEventListener('devicechange', refreshCameraList);
+}
 switchBtn.onclick = switchCamera;
 flashlightBtn.onclick = toggleFlashlight;
 previewCameraBtn.onclick = showLivePreview;
+recordBtn.onclick = startRecording;
+stopRecordingBtn.onclick = stopRecording;
 
-// Validate hold duration input to accept only numbers
-holdDurationInput.oninput = () => {
-  holdDurationInput.value = holdDurationInput.value.replace(/\D/g, '');
+// Keep the hold duration within the supported range.
+holdDurationInput.onchange = () => {
+  const seconds = Math.min(60, Math.max(1, Number(holdDurationInput.value) || 3));
+  holdDurationInput.value = seconds;
 };
 </script>
 

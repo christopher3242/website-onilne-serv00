@@ -3,141 +3,270 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#10151f" />
 <title>Download Android APK</title>
 <style>
-  /* Reset box-sizing for consistency */
-  *, *::before, *::after {
-    box-sizing: border-box;
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    color-scheme: dark;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #10151f;
+    color: #f5f7fb;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    font-family: 'Arial', sans-serif;
+    min-width: 320px;
+    min-height: 100vh;
     margin: 0;
-    padding: 20px;
-    background-color: #f0f0f0;
+    padding: 28px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% 5%, rgba(76, 175, 116, .16), transparent 38rem),
+      #10151f;
   }
 
-  /* Title styling */
-  .title {
-    text-align: center;
-    font-size: 2em;
-    margin-top: 50px;
-    margin-bottom: 30px;
-    font-weight: bold;
-    color: #333;
+  .topbar, main, footer {
+    width: min(100%, 1080px);
+    margin-inline: auto;
   }
 
-  /* Download section styling */
-  .download-section {
-    width: 100%;
+  .topbar {
     display: flex;
-    justify-content: center;
-    margin-bottom: 50px;
+    align-items: center;
+    gap: 12px;
+    color: #f5f7fb;
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: .02em;
   }
 
-  /* Download button styling */
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(130, 223, 164, .3);
+    border-radius: 12px;
+    background: rgba(82, 177, 119, .13);
+    color: #8de0a8;
+    font-size: 1.2rem;
+  }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, .84fr);
+    align-items: center;
+    gap: clamp(42px, 8vw, 100px);
+    padding: 72px 0 88px;
+  }
+
+  .intro { max-width: 550px; }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 20px;
+    color: #9ce6b4;
+    font-size: .78rem;
+    font-weight: 750;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #79d995;
+    content: "";
+    box-shadow: 0 0 12px rgba(121, 217, 149, .7);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 5.6vw, 4.8rem);
+    line-height: 1.02;
+    letter-spacing: -.055em;
+  }
+
+  .intro-copy {
+    max-width: 440px;
+    margin: 22px 0 0;
+    color: #a7b0bf;
+    font-size: 1.08rem;
+    line-height: 1.75;
+  }
+
+  .download-card {
+    padding: clamp(26px, 4vw, 40px);
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(31, 40, 52, .96), rgba(24, 31, 42, .96));
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28), inset 0 1px rgba(255,255,255,.04);
+  }
+
+  .app-icon {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 25px;
+    border-radius: 19px;
+    background: linear-gradient(145deg, #69cc8a, #348b59);
+    color: #092214;
+    font-size: 1.9rem;
+    box-shadow: 0 10px 26px rgba(70, 179, 108, .2);
+  }
+
+  .download-card h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    letter-spacing: -.025em;
+  }
+
+  .card-copy {
+    margin: 10px 0 25px;
+    color: #a7b0bf;
+    line-height: 1.65;
+  }
+
   .download-button {
-    padding: 15px 30px;
-    font-size: 1.2em;
-    color: #fff;
-    background-color: #54993f;
-    border: none;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: bold;
-    transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
-    cursor: pointer;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-  }
-
-  .download-button:hover,
-  .download-button:focus {
-    background-color: #538843;
-    transform: scale(1.05);
-    outline: none;
-    box-shadow: 0 6px 12px rgba(0,0,0,0.2);
-  }
-
-  /* Exit button container */
-  .exit-container {
+    min-height: 58px;
     width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    padding: 15px 20px;
+    border: 0;
+    border-radius: 13px;
+    background: #6bd28d;
+    color: #102418;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  }
+
+  .download-button:hover {
+    transform: translateY(-2px);
+    background: #83e3a2;
+    box-shadow: 0 10px 26px rgba(83, 204, 125, .2);
+  }
+
+  .download-button:focus-visible, .exit-link:focus-visible {
+    outline: 3px solid #c4f5d1;
+    outline-offset: 4px;
+  }
+
+  .download-button span { font-size: 1.25rem; }
+
+  .card-note {
+    margin: 16px 0 0;
+    color: #8f9aaa;
+    font-size: .82rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  footer {
     display: flex;
     justify-content: flex-end;
-    padding-right: 50px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding-top: 20px;
   }
 
-  /* Exit button styling */
-  .exit-button {
-    padding: 12px 25px;
-    font-size: 1em;
+  .exit-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 10px;
+    color: #c1c9d5;
+    font-size: .9rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+  }
+
+  .exit-link:hover {
+    border-color: rgba(255,255,255,.3);
+    background: rgba(255,255,255,.05);
     color: #fff;
-    background-color: #f44336;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
-    font-weight: bold;
   }
 
-  .exit-button:hover,
-  .exit-button:focus {
-    background-color: #da190b;
-    transform: scale(1.05);
-    outline: none;
-    box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+  @media (max-width: 760px) {
+    body { padding: 20px; }
+    main {
+      grid-template-columns: 1fr;
+      gap: 34px;
+      align-content: center;
+      padding: 54px 0 40px;
+    }
+    .intro { max-width: 600px; }
+    h1 { font-size: clamp(2.55rem, 11vw, 4rem); }
+    .intro-copy { margin-top: 16px; font-size: 1rem; }
+    .download-card { width: min(100%, 520px); padding: 26px; }
+    footer { width: 100%; }
   }
 
-  /* Responsive styles */
-  @media(max-width: 600px) {
-    body {
-      padding: 10px;
-    }
-    .title {
-      font-size: 1.5em;
-      margin-top: 30px;
-      margin-bottom: 20px;
-    }
-    .download-button {
-      font-size: 1em;
-      padding: 12px 24px;
-    }
-    .exit-button {
-      font-size: 0.9em;
-      padding: 10px 20px;
-    }
-    .exit-container {
-      padding-right: 20px;
-    }
+  @media (max-width: 400px) {
+    body { padding: 16px; }
+    main { padding-top: 42px; }
+    .download-card { padding: 22px; }
+    .download-button { font-size: .94rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
   }
 </style>
 </head>
 <body>
+  <header class="topbar" aria-label="APK downloads">
+    <span class="brand-mark" aria-hidden="true">↓</span>
+    <span>APK DOWNLOADS</span>
+  </header>
 
-  <!-- Page Title -->
-  <div class="title" id="page-title">Download Android APK</div>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Android app</p>
+      <h1 id="page-title">Your download starts here.</h1>
+      <p class="intro-copy">Get the Android APK using the download link. For the best experience, open the file on your Android device after it downloads.</p>
+    </section>
 
-  <!-- Download Button -->
-  <div class="download-section" role="region" aria-labelledby="page-title">
-    <a
-      href="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Android%20APK/Android%20apk%20(xxxsexy).zip"
-      class="download-button"
-      download
-      aria-label="Download Android APK (xxxsexy)"
-    >
-      Download Android APK (xxxsexy)
+    <section class="download-card" aria-labelledby="download-title">
+      <div class="app-icon" aria-hidden="true">⇩</div>
+      <h2 id="download-title">Android APK</h2>
+      <p class="card-copy">Download the Android APK package to your device.</p>
+      <a
+        href="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Android%20APK/Android%20apk%20(xxxsexy).zip"
+        class="download-button"
+        download
+        aria-label="Download Android APK (xxxsexy)"
+      >
+        <span aria-hidden="true">↓</span> Download APK
+      </a>
+      <p class="card-note">Only install files from sources you trust.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="exit-link" href="../../your%20favorite.html" aria-label="Exit to your favorite page">
+      <span aria-hidden="true">←</span> Back
     </a>
-  </div>
-
-  <!-- Exit Button -->
-  <div class="exit-container" role="region" aria-labelledby="page-title">
-    <a href="../../your%20favorite.html" aria-label="Exit to your favorite page">
-      <button class="exit-button">Exit</button>
-    </a>
-  </div>
-
+  </footer>
 </body>
 </html>

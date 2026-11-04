@@ -5,11 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Blogger</title>
 <style>
+  :root {
+    color-scheme: light;
+    --ink: #143b2a;
+    --muted: #526b5c;
+    --accent: #16a34a;
+    --accent-dark: #166534;
+    --surface: #ffffff;
+    --line: #d5e8da;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
   body {
-    background: linear-gradient(135deg, #1bc5a0, #159b8b);
-    font-family: 'Arial', sans-serif;
+    background:
+      radial-gradient(ellipse at 12% 8%, rgba(134, 239, 172, 0.48), transparent 34%),
+      radial-gradient(ellipse at 88% 85%, rgba(74, 222, 128, 0.22), transparent 38%),
+      linear-gradient(135deg, #e8f8ed 0%, #f5fbf6 52%, #d8f1df 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: Arial, sans-serif;
     margin: 0;
-    padding: 20px;
+    padding: 36px 20px;
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -17,84 +36,127 @@
   }
 
   .container {
-    background-color: #ffffff;
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-    max-width: 800px;
+    background: var(--surface);
+    padding: clamp(22px, 5vw, 42px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 24px;
+    box-shadow: 0 24px 65px rgba(37, 54, 105, 0.15);
+    max-width: 850px;
     width: 100%;
-    box-sizing: border-box;
   }
 
   h1 {
     text-align: center;
-    font-size: 2.4em;
-    margin-bottom: 20px;
-    color: #333;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    letter-spacing: -0.04em;
+    margin: 0 0 28px;
+    color: var(--ink);
   }
 
   table {
     width: 100%;
-    border-collapse: collapse;
-    margin: 20px 0;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    border-radius: 8px;
-    overflow: hidden;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+    margin: 12px 0 26px;
   }
 
   td {
-    padding: 15px;
-    border: 1px solid #ddd;
-    background-color: #f9f9f9;
+    padding: 0;
+    background: #f5fbf6;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+
+  td:hover {
+    background: #eaf7ed;
+    border-color: #86c995;
+    transform: translateY(-2px);
   }
 
   a {
     display: block;
-    color: #007bff;
+    color: var(--accent-dark);
+    padding: 18px 20px;
+    overflow-wrap: anywhere;
     text-decoration: none;
     font-weight: 600;
-    transition: color 0.3s, transform 0.2s;
+    line-height: 1.55;
+    transition: color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
   }
 
   a:hover {
-    color: #0056b3;
-    transform: translateY(-2px);
+    color: #14532d;
+  }
+
+  a:focus-visible {
+    outline: 3px solid #4ade80;
+    outline-offset: 3px;
   }
 
   .exit-link {
     display: flex;
     justify-content: flex-end;
-    margin-top: 30px;
+    margin-top: 8px;
   }
 
   .exit-button {
-    background-color: #80c6ff;
+    background: linear-gradient(135deg, #16a34a, #059669);
     color: #fff;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 8px;
-    font-size: 1.1em;
-    cursor: pointer;
-    text-decoration: none;
-    transition: background-color 0.3s, box-shadow 0.2s;
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.22);
   }
 
   .exit-button:hover {
-    background-color: #66b0e0;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    color: #fff;
+    background: linear-gradient(135deg, #15803d, #047857);
+    box-shadow: 0 10px 22px rgba(22, 163, 74, 0.3);
   }
 
-  /* Responsive adjustments */
-  @media(max-width: 600px) {
+  @media (max-width: 600px) {
     body {
-      padding: 10px;
+      padding: 16px 12px;
+      background:
+        radial-gradient(ellipse at 129% 2%, rgba(134, 239, 172, 0.42), transparent 36%),
+        linear-gradient(160deg, #e8f8ed, #f5fbf6 58%, #d8f1df);
+      background-attachment: scroll;
     }
+
+    .container {
+      padding: 24px 18px;
+      border-radius: 20px;
+    }
+
     h1 {
-      font-size: 2em;
+      margin-bottom: 22px;
     }
+
+    table {
+      border-spacing: 0 10px;
+    }
+
+    a {
+      padding: 16px;
+    }
+
+    .exit-link {
+      justify-content: stretch;
+    }
+
     .exit-button {
-      padding: 8px 16px;
-      font-size: 1em;
+      width: 100%;
+      text-align: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
     }
   }
 </style>

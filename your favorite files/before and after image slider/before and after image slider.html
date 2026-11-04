@@ -5,9 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Before and After Image Slider</title>
 <style>
+  * {
+    box-sizing: border-box;
+  }
+
   body {
     font-family: Arial, sans-serif;
     margin: 0;
+    min-height: 100vh;
     background: #f0f0f0;
   }
 
@@ -15,50 +20,67 @@
   header {
     position: fixed;
     top: 0;
+    left: 0;
     width: 100%;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 96px;
     background-color: #333;
     color: #fff;
-    padding: 15px 20px;
     text-align: center;
     z-index: 1000;
   }
 
-  /* Exit button styling */
+  /* Exit link styling */
   #exit {
     position: fixed;
-    top: 20px;
-    right: 20px;
-    padding: 8px 16px;
+    top: 14px;
+    right: 16px;
+    padding: 9px 16px;
     background-color: #ff5c5c;
-    border: none;
+    color: #111;
+    text-decoration: none;
     border-radius: 4px;
     cursor: pointer;
     font-weight: bold;
     z-index: 1001;
     font-size: 14px;
   }
-  #exit:hover {
+  #exit:hover,
+  #exit:focus-visible {
     background-color: #ff1c1c;
   }
 
   /* Slider container, offset for fixed header */
   .slider-container {
     position: relative;
-    width: 90%;
-    max-width: 800px;
-    height: 500px;
-    margin: 100px auto 50px auto;
+    width: min(90%, 800px);
+    height: min(65vh, 500px);
+    min-height: 280px;
+    margin: 104px auto 40px;
     border: 2px solid #ccc;
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     background-color: #fff;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .image-wrapper {
     position: relative;
     width: 100%;
     height: 100%;
+  }
+
+  .image-size-note {
+    margin: -24px auto 32px;
+    color: #555;
+    font-size: 14px;
+    text-align: center;
   }
 
   /* Images styling */
@@ -69,12 +91,13 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
   }
 
   /* Overlay clip for the 'after' image */
   .after-image {
     clip-path: inset(0 50% 0 0);
-    transition: clip-path 0.2s ease;
   }
 
   /* Slider handle */
@@ -115,17 +138,41 @@
   /* Header text style */
   h1 {
     margin: 0;
-    font-size: 24px;
+    font-size: clamp(18px, 3vw, 24px);
+  }
+
+  .handle:focus-visible {
+    outline: 3px solid #1683ff;
+    outline-offset: 4px;
   }
 
   /* Responsive adjustments */
   @media(max-width: 600px) {
+    header {
+      min-height: 58px;
+      padding: 10px 82px 10px 12px;
+    }
+    #exit {
+      top: 12px;
+      right: 10px;
+      padding: 8px 12px;
+    }
     .slider-container {
-      height: 350px;
+      width: calc(100% - 24px);
+      height: min(60vh, 420px);
+      min-height: 260px;
+      margin-top: 82px;
     }
     .handle {
-      width: 20px;
-      height: 20px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
     }
   }
 </style>
@@ -136,74 +183,86 @@
   <h1>Before and After Slider</h1>
 </header>
 
-<!-- Exit Button -->
-<a href="../../your%20favorite.html">
-  <button id="exit">Exit</button>
-</a>
+<!-- Exit link -->
+<a id="exit" href="../../your%20favorite.html">Exit</a>
 
 <!-- Slider Container -->
 <div class="slider-container" id="slider">
   <div class="image-wrapper">
-    <img src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Before%20and%20After%20Slider/christopher%20avatar.jpg" alt="Before Image" />
-    <img src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Before%20and%20After%20Slider/before.jpg" alt="After Image" class="after-image" id="afterImage" />
+    <img src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Before%20and%20After%20Slider/christopher%20avatar.jpg" alt="Before image" draggable="false" />
+    <img src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Before%20and%20After%20Slider/before.jpg" alt="After image" class="after-image" id="afterImage" draggable="false" />
   </div>
-  <div class="slider" id="sliderHandle"></div>
-  <div class="handle" id="handleCircle" tabindex="0" aria-label="Drag slider"></div>
+  <div class="slider" id="sliderHandle" aria-hidden="true"></div>
+  <div class="handle" id="handleCircle" role="slider" tabindex="0" aria-label="Before and after comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
 </div>
+<p class="image-size-note">Recommended image size: 1600 × 1000 px</p>
 
 <script>
   const slider = document.getElementById('slider');
   const afterImage = document.getElementById('afterImage');
   const handle = document.getElementById('sliderHandle');
   const handleCircle = document.getElementById('handleCircle');
+  let currentPercent = 50;
 
-  let isDragging = false;
-
-  // Function to update clip based on X coordinate
-  const updateClip = (x) => {
+  const setPosition = (percent) => {
+    currentPercent = Math.max(0, Math.min(percent, 100));
     const rect = slider.getBoundingClientRect();
-    let offsetX = x - rect.left;
-    offsetX = Math.max(0, Math.min(offsetX, rect.width));
-    const clipPercent = (offsetX / rect.width) * 100;
+    const offsetX = (currentPercent / 100) * rect.width;
 
-    // Update clip-path for 'after' image
-    afterImage.style.clipPath = `inset(0 ${100 - clipPercent}% 0 0)`;
-
-    // Position handle and circle
+    afterImage.style.clipPath = `inset(0 ${100 - currentPercent}% 0 0)`;
     handle.style.left = `${offsetX}px`;
     handleCircle.style.left = `${offsetX}px`;
+    handleCircle.setAttribute('aria-valuenow', Math.round(currentPercent));
   };
 
-  // Mouse events
-  handle.addEventListener('mousedown', () => { isDragging = true; });
-  document.addEventListener('mouseup', () => { isDragging = false; });
-  document.addEventListener('mouseleave', () => { isDragging = false; });
-  document.addEventListener('mousemove', (e) => {
-    if (isDragging) {
-      updateClip(e.clientX);
-    }
-  });
-
-  // Touch events
-  handle.addEventListener('touchstart', () => { isDragging = true; });
-  document.addEventListener('touchend', () => { isDragging = false; });
-  document.addEventListener('touchcancel', () => { isDragging = false; });
-  document.addEventListener('touchmove', (e) => {
-    if (isDragging && e.touches.length === 1) {
-      updateClip(e.touches[0].clientX);
-    }
-  });
-
-  // Clicking anywhere within slider moves handle
-  slider.addEventListener('click', (e) => {
-    updateClip(e.clientX);
-  });
-
-  // Initialize handle position on window load
-  window.addEventListener('load', () => {
+  const updateFromPointer = (clientX) => {
     const rect = slider.getBoundingClientRect();
-    updateClip(rect.left + rect.width / 2);
+    setPosition(((clientX - rect.left) / rect.width) * 100);
+  };
+
+  slider.addEventListener('pointerdown', (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    slider.setPointerCapture(event.pointerId);
+    updateFromPointer(event.clientX);
   });
+
+  slider.addEventListener('pointermove', (event) => {
+    if (slider.hasPointerCapture(event.pointerId)) {
+      updateFromPointer(event.clientX);
+    }
+  });
+
+  slider.addEventListener('pointerup', (event) => {
+    if (slider.hasPointerCapture(event.pointerId)) {
+      slider.releasePointerCapture(event.pointerId);
+    }
+  });
+
+  slider.addEventListener('pointercancel', (event) => {
+    if (slider.hasPointerCapture(event.pointerId)) {
+      slider.releasePointerCapture(event.pointerId);
+    }
+  });
+
+  handleCircle.addEventListener('keydown', (event) => {
+    const step = event.shiftKey ? 10 : 1;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      setPosition(currentPercent - step);
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setPosition(currentPercent + step);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setPosition(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setPosition(100);
+    }
+  });
+
+  window.addEventListener('resize', () => setPosition(currentPercent));
+  window.addEventListener('load', () => setPosition(currentPercent));
 </script>
 
 </body>

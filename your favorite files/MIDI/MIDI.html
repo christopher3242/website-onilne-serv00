@@ -175,6 +175,47 @@ input[type=range] {
 #downloadBtn:hover { background-color: #218838; }
 #closeBtn { background-color: #dc3545; color: #fff; }
 #closeBtn:hover { background-color: #a71d2a; }
+
+/* Metallic shell-inspired surfaces and responsive touch controls */
+body {
+  color: #edf3f4;
+  background-color: #182126;
+  background-image:
+    radial-gradient(ellipse at center, transparent 48%, rgba(7, 13, 16, .65) 51%, transparent 55%),
+    radial-gradient(ellipse at center, #52646a 0%, #29383e 62%, #182126 100%);
+  background-size: 88px 72px, 100% 100%;
+  background-attachment: fixed;
+}
+h1 { color: #f2f7f7; text-shadow: 0 2px 8px #000; }
+.ui, .panel {
+  color: #edf3f4;
+  background: linear-gradient(145deg, #58686d, #27343a 48%, #45565b);
+  border: 1px solid #829398;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 8px 20px rgba(0,0,0,.35);
+}
+.white { color: #172126; background: linear-gradient(90deg, #d7dfe0, #fff 45%, #c5d0d2); }
+.black { color: #e8eeee; background: linear-gradient(90deg, #111719, #455257 48%, #111719); }
+.pad { color: #f7fbfb; background: linear-gradient(145deg, #c97924, #743d10); touch-action: manipulation; }
+button, a.btn, .white, .black { touch-action: manipulation; }
+.layout { max-width: 100%; overflow-x: auto; padding: 4px 0 10px; }
+
+@media (max-width: 600px) {
+  body { padding: 12px 8px; }
+  h1 { font-size: 1.55em; }
+  .ui { padding: 12px 8px; }
+  button, a.btn { padding: 10px 12px; font-size: 14px; }
+  .layout { justify-content: flex-start; }
+  .keyboard { margin: 0 auto; }
+  .white { width: 42px; height: 170px; margin: 0 1px; }
+  .black { width: 29px; height: 102px; }
+  .b1 { left: 28px; }
+  .b2 { left: 71px; }
+  .b3 { left: 157px; }
+  .b4 { left: 200px; }
+  .b5 { left: 243px; }
+  .pad { width: 66px; height: 66px; line-height: 66px; }
+  input[type=range] { width: min(140px, 38vw); }
+}
 </style>
 </head>
 <body>
@@ -193,10 +234,19 @@ input[type=range] {
     <button onclick="setInstrument('beat')">🥁 Beat</button>
   </div>
 
-  <!-- Volume control -->
+  <!-- Volume and harmony controls -->
   <div style="margin-top:10px;">
     Volume:
     <input type="range" min="0" max="1" step="0.01" value="1" oninput="volume=this.value" />
+    <label style="margin-left:12px;">
+      <input type="checkbox" onchange="harmonyEnabled=this.checked" /> Harmony
+    </label>
+    <select aria-label="Harmony interval" onchange="harmonySemitones=Number(this.value)">
+      <option value="3">Minor third</option>
+      <option value="4">Major third</option>
+      <option value="7" selected>Perfect fifth</option>
+      <option value="12">Octave</option>
+    </select>
   </div>
 
   <!-- EQ Mixer -->
@@ -243,6 +293,7 @@ input[type=range] {
     <div class="black b5" onclick="playNote(466.16,'A#',70)">A#</div>
   </div>
 </div>
+<p>Computer keyboard: A W S E D F T G Y H U J K</p>
 
 <!-- Drums -->
 <div class="drums" style="margin-top:20px;">
@@ -268,6 +319,8 @@ const ctx = new (window.AudioContext || window.webkitAudioContext)();
 // Controls state
 let instrument = "piano";
 let volume = 1;
+let harmonyEnabled = false;
+let harmonySemitones = 7;
 let eq = { low: 1, mid: 1, high: 1 };
 let midiEvents = [];
 let recording = false;
@@ -488,7 +541,8 @@ function playRecording() {
     const delay = e.time - firstTime;
     setTimeout(() => {
       if (e.type === "on") {
-        playNote(440, "MIDI", e.note);
+        const frequency = 440 * Math.pow(2, (e.note - 69) / 12);
+        playNote(frequency, "MIDI", e.note, true);
       }
     }, delay);
   });
@@ -548,28 +602,42 @@ document.getElementById("midiFile").addEventListener("change", function(e) {
   reader.readAsArrayBuffer(file);
 });
 
-// Keyboard note playing
-function playNote(freq, name, midi) {
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.frequency.value = freq;
-  osc.type =
+// Keyboard note playing, with an optional harmony voice
+function playNote(freq, name, midi, skipHarmony = false) {
+  const notes = [{ frequency: freq, midi }];
+  if (harmonyEnabled && !skipHarmony) {
+    notes.push({
+      frequency: freq * Math.pow(2, harmonySemitones / 12),
+      midi: midi + harmonySemitones
+    });
+  }
+
+  const waveform =
     instrument === "piano" ? "sine" :
     instrument === "trumpet" ? "sawtooth" :
     instrument === "guitar" ? "triangle" :
     instrument === "brass" ? "sawtooth" :
     instrument === "reed" ? "square" :
     instrument === "pipe" ? "sine" : "square";
-  gain.gain.value = volume;
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1);
-  osc.connect(gain);
-  applyEQ(gain);
-  osc.start();
-  osc.stop(ctx.currentTime + 1);
-  if (recording) {
-    midiEvents.push({ type: "on", note: midi, time: Date.now() - startTime });
-    midiEvents.push({ type: "off", note: midi, time: Date.now() - startTime + 300 });
-  }
+
+  notes.forEach(note => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = note.frequency;
+    osc.type = waveform;
+    gain.gain.setValueAtTime(Math.max(volume / notes.length, 0.0001), ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1);
+    osc.connect(gain);
+    applyEQ(gain);
+    osc.start();
+    osc.stop(ctx.currentTime + 1);
+
+    if (recording) {
+      const time = Date.now() - startTime;
+      midiEvents.push({ type: "on", note: note.midi, time });
+      midiEvents.push({ type: "off", note: note.midi, time: time + 300 });
+    }
+  });
 }
 
 // Drums
@@ -585,6 +653,32 @@ function drum(freq, name) {
   osc.start();
   osc.stop(ctx.currentTime + 0.2);
 }
+
+// Play the octave with the computer keyboard: A-W-S-E-D-F-T-G-Y-H-U-J-K.
+const computerKeys = ["a", "w", "s", "e", "d", "f", "t", "g", "y", "h", "u", "j", "k"];
+const computerNotes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B", "C"];
+const heldComputerKeys = new Set();
+
+document.addEventListener("keydown", event => {
+  const target = event.target;
+  if (target.isContentEditable || target.closest("input, select, textarea, button, a")) return;
+
+  const key = event.key.toLowerCase();
+  const noteIndex = computerKeys.indexOf(key);
+  if (noteIndex === -1 || heldComputerKeys.has(key)) return;
+
+  event.preventDefault();
+  heldComputerKeys.add(key);
+  if (ctx.state === "suspended") ctx.resume();
+  const midi = 60 + noteIndex;
+  const frequency = 440 * Math.pow(2, (midi - 69) / 12);
+  playNote(frequency, computerNotes[noteIndex], midi);
+});
+
+document.addEventListener("keyup", event => {
+  heldComputerKeys.delete(event.key.toLowerCase());
+});
+window.addEventListener("blur", () => heldComputerKeys.clear());
 
 // UI controls
 // (Already wired to functions above)

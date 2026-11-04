@@ -1,134 +1,142 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Barcode</title>
-<style>
-  /* Reset some default styles */
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#bde7ff" />
+  <title>Barcode</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-  body {
-    font-family: 'Arial', sans-serif;
-    background-color: #87c3ff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    padding: 40px 20px;
-  }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 20px;
+      display: grid;
+      place-items: center;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #17324d;
+      background: #bde7ff;
+    }
 
-  .container {
-    max-width: 800px;
-    width: 100%;
-    background-color: #c6fafc;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    padding: 30px;
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
+    .container {
+      width: min(100%, 920px);
+      padding: clamp(24px, 5vw, 56px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(12px);
+    }
 
-  h1 {
-    font-size: 2.8em;
-    color: #000;
-    margin-bottom: 10px;
-    text-align: center;
-  }
-
-  .website-name {
-    font-size: 1.6em;
-    color: #33cc00;
-    margin-bottom: 30px;
-    font-weight: 600;
-    text-align: center;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 40px;
-  }
-
-  td {
-    padding: 20px;
-    text-align: center;
-  }
-
-  .barcode-image {
-    width: 100%;
-    max-width: 341px;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    border-radius: 8px;
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-
-  .barcode-image:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    transform: scale(1.02);
-  }
-
-  /* Stylish Exit Button */
-  .exit-button {
-    display: inline-block;
-    width: 100%;
-    max-width: 200px;
-    padding: 12px 25px;
-    font-size: 1.1em;
-    background-color: #4CAF50;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    text-decoration: none;
-    text-align: center;
-    transition: background-color 0.3s, transform 0.2s;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    cursor: pointer;
-  }
-
-  .exit-button:hover {
-    background-color: #45a049;
-    transform: translateY(-2px);
-  }
-
-  /* Responsive adjustments */
-  @media(max-width: 600px) {
     h1 {
-      font-size: 2em;
+      margin: 0 0 10px;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      letter-spacing: -0.04em;
     }
+
     .website-name {
-      font-size: 1.4em;
+      margin-bottom: clamp(24px, 4vw, 38px);
+      color: #2563a6;
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      font-weight: 600;
+      overflow-wrap: anywhere;
     }
-    .exit-button {
+
+    .barcode-frame {
       width: 100%;
-      font-size: 1em;
-      padding: 10px;
+      min-height: 240px;
+      margin-bottom: 30px;
+      padding: clamp(14px, 3vw, 28px);
+      display: grid;
+      place-items: center;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
     }
-  }
-</style>
+
+    .barcode-image {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: min(58vh, 560px);
+      object-fit: contain;
+    }
+
+    .exit-button {
+      width: min(100%, 240px);
+      min-height: 52px;
+      padding: 14px 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #102018;
+      background: #8cf0b4;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .exit-button:hover {
+      background: #adf7ca;
+      transform: translateY(-2px);
+    }
+
+    .exit-button:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 16px 12px;
+      }
+
+      .container {
+        padding: 28px 18px;
+        border-radius: 18px;
+      }
+
+      .barcode-frame {
+        min-height: 190px;
+        margin-bottom: 24px;
+        border-radius: 12px;
+      }
+
+      .barcode-image {
+        max-height: 52vh;
+      }
+
+      .exit-button {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-  <h1>Barcode</h1>
-  <div class="website-name">xxsexy.serv00.net</div>
-  <table>
-    <tbody>
-      <tr>
-        <td valign="top">
-          <img src="Picture1.png" alt="Barcode" class="barcode-image" />
-        </td>
-      </tr>
-    </tbody>
-  </table>
-  <a href="../../your%20favorite.html" class="exit-button" id="exit-button">Exit</a>
-</div>
+  <main class="container">
+    <h1>Barcode</h1>
+    <div class="website-name">xxsexy.serv00.net</div>
+    <div class="barcode-frame">
+      <img src="picture1.png" alt="Barcode" class="barcode-image" />
+    </div>
+    <a href="../../your%20favorite.html" class="exit-button" id="exit-button">Exit</a>
+  </main>
 </body>
 </html>
