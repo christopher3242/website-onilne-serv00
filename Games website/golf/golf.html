@@ -129,7 +129,10 @@
           <div class="divider" aria-hidden="true"></div>
           <p class="status" id="status" aria-live="polite">Ball stopped. Drag backward from it to take your next shot.</p>
         </div>
-        <button class="reset" id="resetButton" type="button">Reset game</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="reset" id="resetButton" type="button">Reset game</button>
+          <button class="reset" id="exitButton" type="button">Exit</button>
+        </div>
       </div>
       <div class="settings" aria-label="Game settings">
         <label class="setting" for="modeSelect">Mode
@@ -446,6 +449,9 @@
       });
       canvas.addEventListener('pointercancel', () => { dragging = false; pointer = null; draw(); });
       document.getElementById('resetButton').addEventListener('click', resetGame);
+      document.getElementById('exitButton').addEventListener('click', () => {
+        window.location.href = '../Games.html';
+      });
       modeSelect.addEventListener('change', resetGame);
 
       function launchShot(vx, vy, spin) {
