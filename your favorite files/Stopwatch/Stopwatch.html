@@ -1,174 +1,614 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Simple Stopwatch</title>
-<style>
-  body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-    background-color: #bfd1f1;
-    font-family: Arial, sans-serif;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Precision Stopwatch</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #0b1220;
+      --page-glow: #15213a;
+      --card: rgba(20, 30, 49, 0.88);
+      --surface: #111b2d;
+      --surface-hover: #1a2941;
+      --text: #f4f7fb;
+      --muted: #91a0b7;
+      --line: rgba(255, 255, 255, 0.09);
+      --accent: #65e6bd;
+      --accent-ink: #08251e;
+      --danger: #ff7185;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+    }
 
-  .stopwatch {
-    width: 90%;
-    max-width: 400px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    padding: 30px 20px;
-    box-sizing: border-box;
-    text-align: center;
-  }
+    * { box-sizing: border-box; }
 
-  h1 {
-    font-size: 2em;
-    margin-bottom: 10px;
-  }
-
-  h2 {
-    font-size: 2.5em;
-    margin: 20px 0;
-    letter-spacing: 2px;
-  }
-
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 20px;
-  }
-
-  button {
-    flex: 1 1 80px;
-    padding: 12px 20px;
-    font-size: 1em;
-    border: none;
-    border-radius: 5px;
-    background-color: #007bff;
-    color: #fff;
-    cursor: pointer;
-    transition: background-color 0.3s, transform 0.2s;
-  }
-
-  button:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-  }
-
-  button:hover:not(:disabled) {
-    background-color: #0056b3;
-    transform: scale(1.05);
-  }
-
-  /* Style for Exit button to align right and larger */
-  #exitBtn {
-    margin-left: auto;
-    min-width: 80px;
-    background-color: #dc3545;
-  }
-
-  #exitBtn:hover {
-    background-color: #a71d2a;
-  }
-
-  /* Responsive adjustments */
-  @media(max-width: 600px) {
     body {
-      padding: 10px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 28px 18px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      background: radial-gradient(ellipse at 50% 0%, var(--page-glow), var(--page) 65%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background 0.25s ease, color 0.25s ease;
     }
-    h1 {
-      font-size: 1.8em;
+
+    body.light {
+      color-scheme: light;
+      --page: #edf3f8;
+      --page-glow: #d8e7f2;
+      --card: rgba(255, 255, 255, 0.92);
+      --surface: #f1f5f9;
+      --surface-hover: #e5edf5;
+      --text: #152238;
+      --muted: #65758b;
+      --line: rgba(21, 34, 56, 0.11);
+      --accent: #087f65;
+      --accent-ink: #ffffff;
+      --danger: #c43d55;
+      --shadow: 0 24px 70px rgba(26, 48, 76, 0.14);
     }
-    h2 {
-      font-size: 2em;
+
+    button { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+    .app {
+      width: min(100%, 590px);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
     }
-    button {
-      width: 100%;
+
+    .topbar {
+      min-height: 78px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
     }
-  }
-</style>
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .brand-name { margin: 0; font-size: 1rem; font-weight: 750; letter-spacing: -0.02em; }
+    .brand-caption { margin: 3px 0 0; color: var(--muted); font-size: 0.75rem; }
+
+    .theme-button {
+      min-height: 42px;
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      background: var(--surface);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .theme-button:hover { background: var(--surface-hover); transform: translateY(-1px); }
+    .theme-button svg { width: 17px; height: 17px; }
+
+    .timer-section { padding: 46px 24px 30px; text-align: center; }
+    .status {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8290a5;
+    }
+    .status.running { color: var(--accent); }
+    .status.running .status-dot { background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+    .time {
+      margin: 15px 0 0;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(3.2rem, 12vw, 5.45rem);
+      font-weight: 650;
+      letter-spacing: -0.075em;
+      line-height: 1.08;
+      white-space: nowrap;
+    }
+    .time-fraction { color: var(--muted); font-size: 0.48em; letter-spacing: -0.04em; }
+    .hint { margin: 14px 0 0; color: var(--muted); font-size: 0.86rem; }
+
+    .controls {
+      padding: 0 24px 25px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 10px;
+    }
+    .control {
+      min-height: 52px;
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--text);
+      background: var(--surface);
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.18s, transform 0.18s, opacity 0.18s;
+    }
+    .control:hover:not(:disabled) { background: var(--surface-hover); transform: translateY(-2px); }
+    .control.primary { border-color: transparent; color: var(--accent-ink); background: var(--accent); }
+    .control.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .control svg { width: 17px; height: 17px; }
+    .control:disabled { opacity: 0.4; cursor: not-allowed; }
+    button:focus-visible { outline: 3px solid #f6ad55; outline-offset: 3px; }
+
+    .sound-settings {
+      margin: 0 24px 24px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+    }
+    .sound-heading { margin: 0; font-size: 0.86rem; font-weight: 750; }
+    .sound-description { margin: 4px 0 0; color: var(--muted); font-size: 0.74rem; }
+    .sound-controls { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .sound-toggle {
+      min-height: 40px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--text);
+      background: var(--card);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .sound-toggle[aria-pressed="true"] { color: var(--accent-ink); border-color: transparent; background: var(--accent); }
+    .volume-control { min-width: 92px; flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; }
+    .volume-control label { grid-column: 1 / -1; color: var(--muted); font-size: 0.7rem; font-weight: 700; }
+    .volume-control input { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .volume-value { min-width: 36px; color: var(--muted); text-align: right; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+    .laps { border-top: 1px solid var(--line); }
+    .laps-heading {
+      min-height: 59px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .laps-heading h2 { margin: 0; font-size: 0.88rem; font-weight: 750; }
+    .lap-count { color: var(--muted); font-size: 0.78rem; }
+    .lap-list {
+      max-height: 245px;
+      margin: 0;
+      padding: 0 24px 14px;
+      overflow-y: auto;
+      list-style: none;
+      scrollbar-color: var(--muted) transparent;
+    }
+    .lap-row {
+      min-height: 46px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .lap-row.header { min-height: 35px; color: var(--muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .lap-row span:nth-child(2), .lap-row span:nth-child(3) { text-align: right; }
+    .lap-row.fastest .lap-time { color: var(--accent); }
+    .lap-row.slowest .lap-time { color: var(--danger); }
+    .empty-state { padding: 8px 0 22px; color: var(--muted); text-align: center; font-size: 0.84rem; }
+
+    .footer {
+      padding: 14px 24px 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.72rem;
+    }
+    .exit-button {
+      min-height: 36px;
+      margin-top: 12px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .exit-button:hover { background: var(--surface-hover); }
+    .exit-message { min-height: 1em; margin: 8px 0 0; }
+    kbd {
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      .app { border-radius: 21px; }
+      .topbar { min-height: 70px; padding: 15px 17px; }
+      .timer-section { padding: 38px 12px 26px; }
+      .controls { padding: 0 16px 20px; gap: 8px; }
+      .sound-settings { margin: 0 16px 20px; padding: 13px; align-items: flex-start; flex-direction: column; gap: 12px; }
+      .sound-controls { width: 100%; }
+      .control { min-height: 50px; padding: 0 8px; gap: 6px; font-size: 0.88rem; }
+      .laps-heading { padding: 0 17px; }
+      .lap-list { padding-right: 17px; padding-left: 17px; }
+      .footer { padding-right: 12px; padding-left: 12px; }
+      .brand-caption { display: none; }
+    }
+
+    @media (max-width: 360px) {
+      .theme-button { width: 42px; padding: 0; font-size: 0; }
+      .theme-button svg { flex: none; }
+      .time { font-size: 3rem; }
+      .control { font-size: 0.8rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<div class="stopwatch">
-  <h1>My Stopwatch</h1>
-  <h2 id="display">00:00:00</h2>
-  <div class="controls">
-    <button id="startBtn">Start</button>
-    <button id="stopBtn" disabled>Stop</button>
-    <button id="resetBtn" disabled>Reset</button>
-    <a href="../../your%20favorite.html" style="margin-left:auto; display:inline-block;">
-      <button id="exitBtn">Exit</button>
-    </a>
-  </div>
-</div>
+  <main class="app" aria-label="Stopwatch">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8.5"/><path d="M12 8v5l3 2M9 2h6M12 2v2M19 6l1.5-1.5"/></svg>
+        </div>
+        <div>
+          <p class="brand-name">Precision Stopwatch</p>
+          <p class="brand-caption">Simple timing, down to the hundredth</p>
+        </div>
+      </div>
+      <button class="theme-button" id="themeBtn" type="button" aria-label="Switch to light theme" aria-pressed="false">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <span id="themeLabel">Light mode</span>
+      </button>
+    </header>
 
-<script>
-  let startTime;
-  let updatedTime;
-  let difference = 0;
-  let tInterval;
-  let running = false;
+    <section class="timer-section" aria-label="Elapsed time">
+      <div class="status" id="status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="statusText">Ready</span></div>
+      <p class="time" id="display" role="timer" aria-label="Elapsed time">00:00:00<span class="time-fraction">.00</span></p>
+      <p class="hint">Start timing whenever you're ready</p>
+    </section>
 
-  const display = document.getElementById("display");
-  const startBtn = document.getElementById("startBtn");
-  const stopBtn = document.getElementById("stopBtn");
-  const resetBtn = document.getElementById("resetBtn");
+    <div class="controls" aria-label="Stopwatch controls">
+      <button class="control primary" id="startBtn" type="button">
+        <svg id="startIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5a1 1 0 0 1 1.5-.86l9.1 5.5a2.17 2.17 0 0 1 0 3.72l-9.1 5.5A1 1 0 0 1 8 18.5z"/></svg>
+        <span id="startLabel">Start</span>
+      </button>
+      <button class="control" id="lapBtn" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5l3 2"/><circle cx="12" cy="13" r="8.5"/></svg>
+        Lap
+      </button>
+      <button class="control" id="resetBtn" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>
+        Reset
+      </button>
+    </div>
 
-  function startTimer() {
-    if (!running) {
-      startTime = new Date().getTime() - difference;
-      tInterval = setInterval(updateDisplay, 1000);
-      running = true;
-      startBtn.disabled = true;
-      stopBtn.disabled = false;
-      resetBtn.disabled = true;
+    <section class="sound-settings" aria-label="Sound settings">
+      <div>
+        <p class="sound-heading">Sound feedback</p>
+        <p class="sound-description">Short tones for start, pause, and laps</p>
+      </div>
+      <div class="sound-controls">
+        <button class="sound-toggle" id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+        <button class="sound-toggle" id="vibrationBtn" type="button" aria-pressed="true">Vibration on</button>
+        <div class="volume-control">
+          <label for="volumeSlider">Volume</label>
+          <input id="volumeSlider" type="range" min="0" max="100" value="50" aria-label="Sound volume">
+          <output class="volume-value" id="volumeValue" for="volumeSlider">50%</output>
+        </div>
+      </div>
+    </section>
+
+    <section class="laps" aria-labelledby="lapsTitle">
+      <div class="laps-heading">
+        <h2 id="lapsTitle">Lap times</h2>
+        <span class="lap-count" id="lapCount">0 laps</span>
+      </div>
+      <div id="emptyState" class="empty-state">Your lap times will appear here</div>
+      <ol class="lap-list" id="lapList" aria-label="Recorded lap times" hidden></ol>
+    </section>
+    <footer class="footer">
+      <div>Keyboard shortcuts: <kbd>Space</kbd> start/pause · <kbd>L</kbd> lap · <kbd>R</kbd> reset</div>
+      <button class="exit-button" id="exitBtn" type="button">Exit</button>
+      <p class="exit-message" id="exitMessage" role="status" aria-live="polite"></p>
+    </footer>
+  </main>
+
+  <script>
+    const display = document.getElementById("display");
+    const status = document.getElementById("status");
+    const statusText = document.getElementById("statusText");
+    const startBtn = document.getElementById("startBtn");
+    const startLabel = document.getElementById("startLabel");
+    const startIcon = document.getElementById("startIcon");
+    const lapBtn = document.getElementById("lapBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const lapList = document.getElementById("lapList");
+    const lapCount = document.getElementById("lapCount");
+    const emptyState = document.getElementById("emptyState");
+    const themeBtn = document.getElementById("themeBtn");
+    const themeLabel = document.getElementById("themeLabel");
+    const themeIcon = document.getElementById("themeIcon");
+    const exitBtn = document.getElementById("exitBtn");
+    const exitMessage = document.getElementById("exitMessage");
+    const soundBtn = document.getElementById("soundBtn");
+    const vibrationBtn = document.getElementById("vibrationBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const volumeValue = document.getElementById("volumeValue");
+
+    let audioContext = null;
+    let soundEnabled = true;
+    let vibrationEnabled = typeof navigator.vibrate === "function";
+    let soundVolume = 50;
+    let elapsedMs = 0;
+    let startedAt = 0;
+    let intervalId = null;
+    let running = false;
+    let laps = [];
+    let previousLapAt = 0;
+
+    function playTone(frequency, duration = 0.09) {
+      if (!soundEnabled || soundVolume === 0) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      try {
+        audioContext ??= new AudioContextClass();
+        if (audioContext.state === "suspended") audioContext.resume();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const now = audioContext.currentTime;
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.75 * soundVolume / 100, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now);
+        oscillator.stop(now + duration + 0.015);
+      } catch (error) {
+        // Audio feedback is optional and may be unavailable in some browsers.
+      }
     }
-  }
 
-  function stopTimer() {
-    clearInterval(tInterval);
-    running = false;
-    difference = new Date().getTime() - startTime;
-    startBtn.disabled = false;
-    stopBtn.disabled = true;
-    resetBtn.disabled = false;
-  }
+    function setSoundEnabled(enabled) {
+      soundEnabled = enabled;
+      soundBtn.textContent = soundEnabled ? "Sound on" : "Sound off";
+      soundBtn.setAttribute("aria-pressed", String(soundEnabled));
+      try { localStorage.setItem("stopwatch-sound", String(soundEnabled)); } catch (error) { /* Preference storage is optional. */ }
+    }
 
-  function resetTimer() {
-    clearInterval(tInterval);
-    running = false;
-    difference = 0;
-    display.innerHTML = "00:00:00";
-    startBtn.disabled = false;
-    stopBtn.disabled = true;
-    resetBtn.disabled = true;
-  }
+    function setVibrationEnabled(enabled) {
+      vibrationEnabled = enabled && typeof navigator.vibrate === "function";
+      vibrationBtn.textContent = vibrationEnabled ? "Vibration on" : "Vibration off";
+      vibrationBtn.setAttribute("aria-pressed", String(vibrationEnabled));
+      vibrationBtn.disabled = typeof navigator.vibrate !== "function";
+      vibrationBtn.title = vibrationBtn.disabled ? "Vibration is not supported in this browser" : "Toggle vibration feedback";
+      try { localStorage.setItem("stopwatch-vibration", String(vibrationEnabled)); } catch (error) { /* Preference storage is optional. */ }
+    }
 
-  function updateDisplay() {
-    updatedTime = new Date().getTime();
-    difference = updatedTime - startTime;
+    function vibrate(pattern) {
+      if (!vibrationEnabled || typeof navigator.vibrate !== "function") return;
+      try { navigator.vibrate(pattern); } catch (error) { /* Haptic feedback is optional. */ }
+    }
 
-    const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+    function formatTime(milliseconds) {
+      const totalCentiseconds = Math.floor(milliseconds / 10);
+      const centiseconds = totalCentiseconds % 100;
+      const totalSeconds = Math.floor(totalCentiseconds / 100);
+      const seconds = totalSeconds % 60;
+      const minutes = Math.floor(totalSeconds / 60) % 60;
+      const hours = Math.floor(totalSeconds / 3600);
+      return {
+        main: [hours, minutes, seconds].map(value => String(value).padStart(2, "0")).join(":"),
+        fraction: String(centiseconds).padStart(2, "0")
+      };
+    }
 
-    display.innerHTML =
-      (hours < 10 ? "0" + hours : hours) + ":" +
-      (minutes < 10 ? "0" + minutes : minutes) + ":" +
-      (seconds < 10 ? "0" + seconds : seconds);
-  }
+    function currentElapsed() {
+      return running ? elapsedMs + performance.now() - startedAt : elapsedMs;
+    }
 
-  // Event listeners
-  startBtn.addEventListener("click", startTimer);
-  stopBtn.addEventListener("click", stopTimer);
-  resetBtn.addEventListener("click", resetTimer);
-</script>
+    function updateDisplay() {
+      const formatted = formatTime(currentElapsed());
+      display.innerHTML = `${formatted.main}<span class="time-fraction">.${formatted.fraction}</span>`;
+      display.setAttribute("aria-label", `Elapsed time ${formatted.main} and ${formatted.fraction} hundredths of a second`);
+    }
+
+    function setRunningState(isRunning) {
+      running = isRunning;
+      status.classList.toggle("running", running);
+      statusText.textContent = running ? "Stopwatch running" : (elapsedMs > 0 ? "Paused" : "Ready");
+      startLabel.textContent = running ? "Pause" : (elapsedMs > 0 ? "Resume" : "Start");
+      startIcon.innerHTML = running
+        ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>'
+        : '<path d="M8 5.5a1 1 0 0 1 1.5-.86l9.1 5.5a2.17 2.17 0 0 1 0 3.72l-9.1 5.5A1 1 0 0 1 8 18.5z"/>';
+      lapBtn.disabled = !running;
+      resetBtn.disabled = running || (elapsedMs === 0 && laps.length === 0);
+    }
+
+    function startOrPause() {
+      if (running) {
+        elapsedMs = currentElapsed();
+        clearInterval(intervalId);
+        intervalId = null;
+        setRunningState(false);
+        updateDisplay();
+        playTone(520);
+        vibrate(35);
+      } else {
+        startedAt = performance.now();
+        intervalId = window.setInterval(updateDisplay, 10);
+        setRunningState(true);
+        playTone(760);
+        vibrate(25);
+      }
+    }
+
+    function addLap() {
+      if (!running) return;
+      const now = currentElapsed();
+      laps.unshift({ total: now, split: now - previousLapAt });
+      previousLapAt = now;
+      renderLaps();
+      resetBtn.disabled = true;
+      playTone(880, 0.08);
+      window.setTimeout(() => playTone(1100, 0.1), 120);
+      vibrate([20, 35, 20]);
+    }
+
+    function renderLaps() {
+      lapList.replaceChildren();
+      lapCount.textContent = `${laps.length} ${laps.length === 1 ? "lap" : "laps"}`;
+      emptyState.hidden = laps.length > 0;
+      lapList.hidden = laps.length === 0;
+
+      if (laps.length === 0) return;
+      const header = document.createElement("li");
+      header.className = "lap-row header";
+      header.setAttribute("aria-hidden", "true");
+      header.innerHTML = "<span>Lap</span><span>Split</span><span>Total</span>";
+      lapList.append(header);
+
+      const fastest = Math.min(...laps.map(lap => lap.split));
+      const slowest = laps.length > 1 ? Math.max(...laps.map(lap => lap.split)) : -1;
+      laps.forEach((lap, index) => {
+        const row = document.createElement("li");
+        row.className = "lap-row";
+        if (lap.split === fastest && laps.length > 1) row.classList.add("fastest");
+        if (lap.split === slowest) row.classList.add("slowest");
+        const split = formatTime(lap.split);
+        const total = formatTime(lap.total);
+        row.innerHTML = `<span>#${laps.length - index}</span><span class="lap-time">${split.main}.${split.fraction}</span><span>${total.main}.${total.fraction}</span>`;
+        lapList.append(row);
+      });
+    }
+
+    function reset() {
+      clearInterval(intervalId);
+      intervalId = null;
+      elapsedMs = 0;
+      startedAt = 0;
+      previousLapAt = 0;
+      laps = [];
+      setRunningState(false);
+      updateDisplay();
+      renderLaps();
+      playTone(390);
+      vibrate([35, 30, 35]);
+    }
+
+    function setTheme(light) {
+      document.body.classList.toggle("light", light);
+      themeLabel.textContent = light ? "Dark mode" : "Light mode";
+      themeBtn.setAttribute("aria-label", `Switch to ${light ? "dark" : "light"} theme`);
+      themeBtn.setAttribute("aria-pressed", String(light));
+      themeIcon.innerHTML = light
+        ? '<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';
+      try { localStorage.setItem("stopwatch-theme", light ? "light" : "dark"); } catch (error) { /* Preference storage is optional. */ }
+    }
+
+    startBtn.addEventListener("click", startOrPause);
+    lapBtn.addEventListener("click", addLap);
+    resetBtn.addEventListener("click", reset);
+    themeBtn.addEventListener("click", () => setTheme(!document.body.classList.contains("light")));
+    soundBtn.addEventListener("click", () => {
+      setSoundEnabled(!soundEnabled);
+      if (soundEnabled) playTone(660);
+    });
+    vibrationBtn.addEventListener("click", () => setVibrationEnabled(!vibrationEnabled));
+    volumeSlider.addEventListener("input", () => {
+      soundVolume = Number(volumeSlider.value);
+      volumeValue.textContent = `${soundVolume}%`;
+      try { localStorage.setItem("stopwatch-volume", String(soundVolume)); } catch (error) { /* Preference storage is optional. */ }
+    });
+    exitBtn.addEventListener("click", () => {
+      window.close();
+      exitMessage.textContent = "If this tab stays open, close it using your browser controls.";
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(target.tagName))) return;
+      if (event.code === "Space") {
+        event.preventDefault();
+        startOrPause();
+      } else if (event.key.toLowerCase() === "l") {
+        addLap();
+      } else if (event.key.toLowerCase() === "r") {
+        reset();
+      }
+    });
+
+    try {
+      setTheme(localStorage.getItem("stopwatch-theme") === "light");
+      const savedSound = localStorage.getItem("stopwatch-sound");
+      if (savedSound !== null) setSoundEnabled(savedSound === "true");
+      const savedVibration = localStorage.getItem("stopwatch-vibration");
+      setVibrationEnabled(savedVibration === null ? vibrationEnabled : savedVibration === "true");
+      const savedVolume = localStorage.getItem("stopwatch-volume");
+      if (savedVolume !== null) {
+        soundVolume = Math.min(100, Math.max(0, Number(savedVolume) || 0));
+        volumeSlider.value = String(soundVolume);
+        volumeValue.textContent = `${soundVolume}%`;
+      }
+    } catch (error) {
+      setTheme(false);
+      setSoundEnabled(true);
+      setVibrationEnabled(vibrationEnabled);
+    }
+    updateDisplay();
+    renderLaps();
+    setRunningState(false);
+  </script>
 </body>
 </html>

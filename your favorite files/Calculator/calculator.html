@@ -2,343 +2,479 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Calculator with Themes & History</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101525" />
+  <title>Nova Scientific Calculator</title>
   <style>
-    /* Base styles */
+    :root {
+      color-scheme: dark;
+      --page: #101525;
+      --surface: #191f33;
+      --surface-raised: #222a40;
+      --surface-soft: #151b2d;
+      --text: #f4f6ff;
+      --muted: #9aa5c1;
+      --accent: #8b7cff;
+      --accent-strong: #7060ee;
+      --operator: #303953;
+      --danger: #633345;
+      --border: rgba(255,255,255,.09);
+      --shadow: 0 22px 70px rgba(0,0,0,.28);
+    }
+    body[data-theme="light"] {
+      color-scheme: light;
+      --page: #edf1fa;
+      --surface: #ffffff;
+      --surface-raised: #f1f3fb;
+      --surface-soft: #f7f8fc;
+      --text: #20263a;
+      --muted: #737d96;
+      --accent: #6355df;
+      --accent-strong: #5143ca;
+      --operator: #e8eaf5;
+      --danger: #f5e5ea;
+      --border: rgba(32,38,58,.1);
+      --shadow: 0 22px 70px rgba(40,48,80,.12);
+    }
+    body[data-theme="ocean"] {
+      --page: #071d2b;
+      --surface: #0d2a3c;
+      --surface-raised: #15384d;
+      --surface-soft: #0a2435;
+      --text: #e9f8ff;
+      --muted: #91b6c8;
+      --accent: #35c6c8;
+      --accent-strong: #19a6aa;
+      --operator: #1b455a;
+      --danger: #593849;
+      --border: rgba(228,250,255,.1);
+      --shadow: 0 22px 70px rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
       margin: 0;
-      padding: 20px;
+      min-height: 100vh;
+      padding: 30px 20px;
+      background: radial-gradient(ellipse at 15% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 42%), var(--page);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background .25s, color .25s;
     }
-
-    /* Theme styles */
-    body.theme1 {
-      --bg-color: #ffffff;
-      --text-color: #000000;
-      --button-bg: #e0e0e0;
-      --button-hover: #d0d0d0;
-      --display-bg: #ffffff;
-      --history-bg: #f0f0f0;
+    button { font: inherit; }
+    .app { width: min(100%, 1040px); margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid; width: 44px; height: 44px; place-items: center;
+      border-radius: 14px; color: white; font-size: 22px; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 32%, transparent);
     }
-    body.theme2 {
-      --bg-color: #2c3e50;
-      --text-color: #ecf0f1;
-      --button-bg: #34495e;
-      --button-hover: #3b5998;
-      --display-bg: #34495e;
-      --history-bg: #2c3e50;
-    }
-    body.theme3 {
-      --bg-color: #1e1e1e;
-      --text-color: #ffffff;
-      --button-bg: #444444;
-      --button-hover: #555555;
-      --display-bg: #333333;
-      --history-bg: #222222;
-    }
-
-    body {
-      background-color: var(--bg-color);
-      color: var(--text-color);
-    }
-
-    /* Theme buttons styling */
-    #themeButtons {
-      margin-bottom: 15px;
-    }
-
-    #themeButtons button {
-      margin-right: 10px;
-      padding: 8px 16px;
-      cursor: pointer;
-      border: none;
-      border-radius: 4px;
-      background-color: var(--button-bg);
-      color: var(--text-color);
-      transition: background 0.2s;
-    }
-
-    #themeButtons button.active,
-    #themeButtons button:hover {
-      background-color: var(--button-hover);
-    }
-
-    /* Header styling */
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: -.03em; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: .8rem; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
     .exit-link {
-      text-decoration: none;
-      font-weight: bold;
-      color: inherit;
-      font-size: 1.1em;
+      display: inline-flex; min-height: 42px; align-items: center; padding: 0 14px;
+      border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+      color: var(--text); font-size: .9rem; font-weight: 600; text-decoration: none;
+      transition: border-color .15s, background .15s;
     }
-
-    /* Main layout */
-    .main-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
+    .exit-link:hover { border-color: var(--accent); background: var(--surface-raised); }
+    .theme-select {
+      min-height: 42px; padding: 0 36px 0 13px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
     }
-
-    /* Calculator styling */
-    .calculator-container {
-      flex: 1 1 300px;
-      max-width: 400px;
-      background-color: var(--display-bg);
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(250px, .75fr); gap: 20px; align-items: stretch; }
+    .calculator, .history-panel { border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); }
+    .calculator {
+      padding: 22px; border-radius: 28px;
+      background: linear-gradient(145deg, var(--surface-raised), var(--surface));
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.12);
     }
-
+    .display-wrap {
+      margin-bottom: 18px; padding: 16px 18px; border: 2px solid var(--border); border-radius: 12px;
+      background: linear-gradient(145deg, #c8d6b1, #aebd98); box-shadow: inset 0 3px 8px rgba(0,0,0,.2);
+    }
+    .display-label { color: #34452e; }
     #display {
-      width: 100%;
-      height: 50px;
-      font-size: 1.5em;
-      padding: 10px;
-      margin-bottom: 10px;
-      text-align: right;
-      border: 1px solid #999;
-      border-radius: 4px;
-      background-color: var(--display-bg);
-      color: var(--text-color);
+      color: #17251a; caret-color: #34452e;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-
-    /* Buttons grid */
-    .buttons-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+    #display::placeholder { color: #53634b; }
+    .keypad { gap: 9px; }
+    .key {
+      min-height: 56px; border-color: rgba(0,0,0,.14); border-radius: 11px;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--surface-raised) 78%, white), var(--surface-raised));
+      box-shadow: 0 3px 0 rgba(0,0,0,.2);
     }
-
-    .buttons-grid button {
-      padding: 15px;
-      font-size: 1em;
-      border: none;
-      border-radius: 4px;
-      background-color: var(--button-bg);
-      color: var(--text-color);
-      cursor: pointer;
-      transition: background 0.2s;
+    .key:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.2); }
+    .key.function { color: var(--accent); }
+    .key.operator { background: var(--operator); }
+    .key.danger { background: #b7474d; color: white; }
+    .key.equals { background: linear-gradient(180deg, #6596cf, #3b6eaa); }
+    .calculator::before {
+      content: "CASIO  ·  SCIENTIFIC CALCULATOR";
+      display: block; margin: 0 4px 15px; color: var(--muted);
+      font-size: .75rem; font-weight: 800; letter-spacing: .14em;
     }
-
-    .buttons-grid button:hover {
-      background-color: var(--button-hover);
+    .display-label { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .75rem; }
+    #display {
+      display: block; width: 100%; height: 58px; margin-top: 9px; padding: 0; border: 0; outline: 0;
+      background: transparent; color: var(--text); font: 500 clamp(1.65rem, 4vw, 2.25rem)/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-align: right; caret-color: var(--accent);
     }
-
-    /* Equal button style */
-    .equals {
-      background-color: #4CAF50;
-      color: #fff;
+    #display::placeholder { color: var(--muted); opacity: .65; }
+    .keypad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .key {
+      min-height: 54px; padding: 10px 6px; border: 1px solid transparent; border-radius: 13px;
+      background: var(--surface-raised); color: var(--text); font-size: 1rem; font-weight: 600;
+      cursor: pointer; touch-action: manipulation; transition: transform .12s, background .15s, border-color .15s;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    /* History styling */
-    .history-container {
-      flex: 1 1 200px;
-      max-width: 300px;
-      background-color: var(--history-bg);
-      padding: 15px;
-      border-radius: 8px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-      display: flex;
-      flex-direction: column;
+    .key:hover { border-color: var(--border); filter: brightness(1.08); }
+    .key:active { transform: scale(.96); }
+    .key.function { color: var(--muted); font-size: .9rem; }
+    .key.operator { background: var(--operator); }
+    .key.danger { background: var(--danger); color: #ff9aaa; }
+    .key.equals { background: linear-gradient(135deg, var(--accent), var(--accent-strong)); color: #fff; font-size: 1.2rem; }
+    .key.span-two { grid-column: span 2; }
+    .history-panel { display: flex; min-height: 510px; flex-direction: column; overflow: hidden; }
+    .history-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 20px 20px 15px; border-bottom: 1px solid var(--border); }
+    .history-head h2 { margin: 0; font-size: 1rem; }
+    .history-head button { border: 0; background: transparent; color: var(--muted); font-size: .8rem; cursor: pointer; }
+    .history-head button:hover { color: var(--text); }
+    #history { display: flex; flex: 1; flex-direction: column; gap: 8px; overflow: auto; padding: 12px; }
+    .history-entry {
+      width: 100%; padding: 12px; border: 1px solid transparent; border-radius: 12px;
+      background: var(--surface-soft); color: var(--text); text-align: right; cursor: pointer;
     }
-
-    #history {
-      flex: 1;
-      overflow-y: auto;
-      margin-top: 10px;
+    .history-entry:hover { border-color: var(--border); }
+    .history-expression { overflow: hidden; color: var(--muted); font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+    .history-result { margin-top: 5px; font: 600 1rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .empty-history { margin: auto; color: var(--muted); font-size: .9rem; text-align: center; }
+    .hint { margin: 15px 3px 0; color: var(--muted); font-size: .76rem; text-align: center; }
+    @media (max-width: 720px) {
+      body { padding: 20px 14px calc(20px + env(safe-area-inset-bottom)); }
+      .workspace { grid-template-columns: 1fr; gap: 14px; }
+      .history-panel { min-height: 190px; max-height: 260px; }
+      #history { min-height: 120px; }
     }
-
-    #history div {
-      padding: 5px 0;
-      border-bottom: 1px solid #ccc;
+    @media (max-width: 420px) {
+      body { padding-right: 10px; padding-left: 10px; }
+      .topbar { margin-bottom: 16px; flex-wrap: wrap; }
+      .topbar-actions { margin-left: auto; }
+      .brand-mark { width: 40px; height: 40px; }
+      .brand h1 { font-size: 1rem; }
+      .brand p { font-size: .72rem; }
+      .theme-select { min-height: 40px; padding-left: 10px; font-size: .85rem; }
+      .calculator { padding: 14px; border-radius: 19px; }
+      .keypad { gap: 7px; }
+      .key { min-height: 51px; padding: 8px 3px; border-radius: 11px; font-size: .94rem; }
+      .key.function { font-size: .8rem; }
+      .display-wrap { padding: 13px; }
     }
-
-    /* Responsive adjustments */
-    @media(max-width: 768px) {
-      .main-container {
-        flex-direction: column;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
-
-    /* Additional styles for buttons */
-    #clear,
-    #backspace {
-      background-color: #e74c3c;
-      color: #fff;
-    }
-    #clear:hover,
-    #backspace:hover {
-      background-color: #c0392b;
-    }
-
   </style>
 </head>
-<body class="theme1">
-  <!-- Theme Buttons -->
-  <div id="themeButtons">
-    <button data-theme="1" class="active">Theme 1</button>
-    <button data-theme="2">Theme 2</button>
-    <button data-theme="3">Theme 3</button>
-  </div>
-
-  <!-- Header -->
-  <header>
-    <a href="../../your%20favorite.html" class="exit-link">Exit</a>
-    <h1>Calculator</h1>
-  </header>
-
-  <!-- Main layout -->
-  <div class="main-container">
-    <!-- Calculator -->
-    <div class="calculator-container">
-      <input id="display" readonly placeholder="0" />
-      <div class="buttons-grid">
-        <!-- Numeric buttons -->
-        <button data-value="7">7</button>
-        <button data-value="8">8</button>
-        <button data-value="9">9</button>
-        <button data-value="/">/</button>
-
-        <button data-value="4">4</button>
-        <button data-value="5">5</button>
-        <button data-value="6">6</button>
-        <button data-value="*">*</button>
-
-        <button data-value="1">1</button>
-        <button data-value="2">2</button>
-        <button data-value="3">3</button>
-        <button data-value="-">-</button>
-
-        <button data-value="0">0</button>
-        <button data-value="." id="decimal">.</button>
-        <button id="equals" class="equals" data-value="=">=</button>
-        <button data-value="+">+</button>
-
-        <!-- Extra functions -->
-        <button id="clear">C</button>
-        <button id="backspace">⌫</button>
-        <button data-trig="cos">cos(</button>
-        <button data-trig="sin">sin(</button>
-        <button data-trig="tan">tan(</button>
-        <button data-value="log(">log(</button>
-        <button data-value="log2(">log₂(</button>
-        <button data-value="log10(">log₁₀(</button>
-        <button data-value="sqrt(">√</button>
-        <button data-value="exp(">exp(</button>
-        <button data-value="^(">^</button>
-        <button data-value="^2">x²</button>
-        <button data-value="^0.5">√</button>
+<body data-theme="dark">
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">∑</div>
+        <div><h1>Nova Calculator</h1><p>Scientific calculator</p></div>
       </div>
-    </div>
-    <!-- History -->
-    <div class="history-container">
-      <h3>History</h3>
-      <div id="history"></div>
-    </div>
-  </div>
+      <div class="topbar-actions">
+        <a class="exit-link" href="../../your%20favorite.html">Exit</a>
+        <label>
+          <span class="sr-only" hidden>Color theme</span>
+          <select class="theme-select" id="themeSelect" aria-label="Choose color theme">
+            <option value="dark">Midnight</option>
+            <option value="light">Light</option>
+            <option value="ocean">Ocean</option>
+          </select>
+        </label>
+      </div>
+    </header>
 
-  <!-- Scripts -->
+    <div class="workspace">
+      <section class="calculator" aria-label="Calculator">
+        <div class="display-wrap">
+          <div class="display-label"><span>Expression</span><span>DEG</span></div>
+          <input id="display" type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="0" aria-label="Calculator display" />
+        </div>
+        <div class="keypad" id="keypad">
+          <button class="key function" data-action="append" data-value="sin(">sin</button>
+          <button class="key function" data-action="append" data-value="cos(">cos</button>
+          <button class="key function" data-action="append" data-value="tan(">tan</button>
+          <button class="key function" data-action="append" data-value="log(">log</button>
+          <button class="key function" data-action="append" data-value="ln(">ln</button>
+
+          <button class="key function" data-action="append" data-value="sqrt(">√</button>
+          <button class="key function" data-action="append" data-value="^2">x²</button>
+          <button class="key function" data-action="append" data-value="^">xʸ</button>
+          <button class="key function" data-action="append" data-value="(">(</button>
+          <button class="key function" data-action="append" data-value=")">)</button>
+
+          <button class="key danger" data-action="clear">AC</button>
+          <button class="key danger" data-action="backspace" aria-label="Delete last character">⌫</button>
+          <button class="key operator" data-action="append" data-value="%">%</button>
+          <button class="key operator" data-action="append" data-value="/">÷</button>
+          <button class="key function" data-action="append" data-value="!">x!</button>
+
+          <button class="key" data-action="append" data-value="7">7</button>
+          <button class="key" data-action="append" data-value="8">8</button>
+          <button class="key" data-action="append" data-value="9">9</button>
+          <button class="key operator" data-action="append" data-value="*">×</button>
+          <button class="key function" data-action="append" data-value="pi">π</button>
+
+          <button class="key" data-action="append" data-value="4">4</button>
+          <button class="key" data-action="append" data-value="5">5</button>
+          <button class="key" data-action="append" data-value="6">6</button>
+          <button class="key operator" data-action="append" data-value="-">−</button>
+          <button class="key function" data-action="append" data-value="e">e</button>
+
+          <button class="key" data-action="append" data-value="1">1</button>
+          <button class="key" data-action="append" data-value="2">2</button>
+          <button class="key" data-action="append" data-value="3">3</button>
+          <button class="key operator" data-action="append" data-value="+">+</button>
+          <button class="key function" data-action="append" data-value="abs(">abs</button>
+
+          <button class="key span-two" data-action="append" data-value="0">0</button>
+          <button class="key" data-action="append" data-value=".">.</button>
+          <button class="key equals span-two" data-action="equals" aria-label="Calculate result">=</button>
+        </div>
+        <p class="hint">Keyboard supported · Trigonometry uses degrees</p>
+      </section>
+
+      <aside class="history-panel" aria-label="Calculation history">
+        <div class="history-head"><h2>History</h2><button id="clearHistory" type="button">Clear all</button></div>
+        <div id="history" aria-live="polite"></div>
+      </aside>
+    </div>
+  </main>
+
   <script>
-    // Theme switching
-    const themeButtons = document.querySelectorAll('#themeButtons button');
-    themeButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.body.className = `theme${btn.dataset.theme}`;
-        themeButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-      });
-    });
-
-    // Display and history
     const display = document.getElementById('display');
-    const historyDiv = document.getElementById('history');
+    const historyElement = document.getElementById('history');
+    const HISTORY_KEY = 'novaCalculatorHistory';
+    const THEME_KEY = 'novaCalculatorTheme';
+    let historyItems = loadStored(HISTORY_KEY, []);
 
-    // Load history from localStorage
-    let historyArray = JSON.parse(localStorage.getItem('calcHistory')) || [];
-    updateHistory();
-
-    function updateHistory() {
-      historyDiv.innerHTML = '';
-      for (const item of historyArray.slice(-20).reverse()) {
-        const div = document.createElement('div');
-        div.textContent = item;
-        historyDiv.appendChild(div);
-      }
-    }
-
-    // Clear display
-    document.getElementById('clear').addEventListener('click', () => {
-      display.value = '';
-    });
-
-    // Backspace
-    document.getElementById('backspace').addEventListener('click', () => {
-      display.value = display.value.slice(0, -1);
-    });
-
-    // Button clicks
-    document.querySelector('.buttons-grid').addEventListener('click', (e) => {
-      if (e.target.tagName !== 'BUTTON') return;
-      const value = e.target.dataset.value;
-      const trig = e.target.dataset.trig;
-
-      if (value !== undefined) {
-        if (value === '=') {
-          evaluate();
-        } else {
-          appendToDisplay(value);
-        }
-      } else if (trig !== undefined) {
-        appendTrigFunction(trig);
-      }
-    });
-
-    // Append to display
-    function appendToDisplay(val) {
-      display.value += val;
-    }
-
-    // Append trig functions
-    function appendTrigFunction(func) {
-      display.value += func + '(';
-    }
-
-    // Evaluate expression safely
-    function evaluate() {
+    function loadStored(key, fallback) {
       try {
-        let expression = display.value;
+        const value = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(fallback) && Array.isArray(value) ? value : (value ?? fallback);
+      } catch {
+        return fallback;
+      }
+    }
 
-        // Replace custom functions with Math equivalents
-        expression = expression.replace(/cos\(/g, 'Math.cos(');
-        expression = expression.replace(/sin\(/g, 'Math.sin(');
-        expression = expression.replace(/tan\(/g, 'Math.tan(');
-        expression = expression.replace(/log\(/g, 'Math.log(');
-        expression = expression.replace(/log2\(/g, 'Math.log2(');
-        expression = expression.replace(/log10\(/g, 'Math.log10(');
-        expression = expression.replace(/\^/g, '**');
+    function renderHistory() {
+      historyElement.replaceChildren();
+      if (!historyItems.length) {
+        const empty = document.createElement('p');
+        empty.className = 'empty-history';
+        empty.textContent = 'Your calculations will appear here.';
+        historyElement.appendChild(empty);
+        return;
+      }
+      [...historyItems].reverse().forEach((item) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'history-entry';
+        button.setAttribute('aria-label', `${item.expression} equals ${item.result}; restore expression`);
+        const expression = document.createElement('div');
+        expression.className = 'history-expression';
+        expression.textContent = item.expression;
+        const result = document.createElement('div');
+        result.className = 'history-result';
+        result.textContent = `= ${item.result}`;
+        button.append(expression, result);
+        button.addEventListener('click', () => {
+          display.value = item.expression;
+          display.focus();
+        });
+        historyElement.appendChild(button);
+      });
+    }
 
-        // Evaluate
-        const result = eval(expression);
-        display.value = result;
-        addHistory(`${expression} = ${result}`);
+    function saveHistory() {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems)); } catch { /* Storage may be unavailable. */ }
+    }
+
+    function append(value) {
+      if (display.value === 'Error') display.value = '';
+      const start = display.selectionStart ?? display.value.length;
+      const end = display.selectionEnd ?? display.value.length;
+      display.setRangeText(value, start, end, 'end');
+      display.focus();
+    }
+
+    function tokenize(source) {
+      const tokens = [];
+      const pattern = /\s*(?:(\d+(?:\.\d*)?|\.\d+)(?:([eE][+-]?\d+))?|([a-zA-Z]+)|(.))/gy;
+      let position = 0;
+      while (position < source.length) {
+        pattern.lastIndex = position;
+        const match = pattern.exec(source);
+        if (!match) throw new Error('Invalid expression');
+        position = pattern.lastIndex;
+        if (match[1] !== undefined) tokens.push({ type: 'number', value: Number(match[1] + (match[2] || '')) });
+        else if (match[3] !== undefined) tokens.push({ type: 'name', value: match[3].toLowerCase() });
+        else if ('+-*/^()%!'.includes(match[4])) tokens.push({ type: match[4], value: match[4] });
+        else throw new Error('Invalid character');
+      }
+      return tokens;
+    }
+
+    function parse(source) {
+      const tokens = tokenize(source);
+      let position = 0;
+      const peek = () => tokens[position];
+      const take = () => tokens[position++];
+      const startsPrimary = (token) => token && (token.type === 'number' || token.type === 'name' || token.type === '(');
+
+      function primary() {
+        const token = take();
+        if (!token) throw new Error('Incomplete expression');
+        if (token.type === 'number') return token.value;
+        if (token.type === '(') {
+          const value = addition();
+          if (!peek() || take().type !== ')') throw new Error('Missing closing parenthesis');
+          return value;
+        }
+        if (token.type === 'name') {
+          if (token.value === 'pi') return Math.PI;
+          if (token.value === 'e') return Math.E;
+          if (peek()?.type !== '(') throw new Error('Unknown constant');
+          take();
+          const argument = addition();
+          if (!peek() || take().type !== ')') throw new Error('Missing closing parenthesis');
+          const functions = {
+            sin: (x) => Math.sin(x * Math.PI / 180),
+            cos: (x) => Math.cos(x * Math.PI / 180),
+            tan: (x) => Math.tan(x * Math.PI / 180),
+            sqrt: Math.sqrt,
+            log: Math.log10,
+            ln: Math.log,
+            abs: Math.abs,
+            exp: Math.exp
+          };
+          if (!functions[token.value]) throw new Error('Unknown function');
+          return functions[token.value](argument);
+        }
+        throw new Error('Expected a number');
+      }
+
+      function postfix() {
+        let value = primary();
+        while (peek()?.type === '!' || peek()?.type === '%') {
+          const operator = take().type;
+          if (operator === '%') value /= 100;
+          else {
+            if (value < 0 || !Number.isInteger(value) || value > 170) throw new Error('Invalid factorial');
+            let result = 1;
+            for (let n = 2; n <= value; n++) result *= n;
+            value = result;
+          }
+        }
+        return value;
+      }
+
+      function power() {
+        const value = postfix();
+        if (peek()?.type === '^') {
+          take();
+          return value ** unary();
+        }
+        return value;
+      }
+
+      function unary() {
+        if (peek()?.type === '+') { take(); return unary(); }
+        if (peek()?.type === '-') { take(); return -unary(); }
+        return power();
+      }
+
+      function multiplication() {
+        let value = unary();
+        while (peek() && ['*', '/'].includes(peek().type) || startsPrimary(peek())) {
+          if (peek()?.type === '*') { take(); value *= unary(); }
+          else if (peek()?.type === '/') { take(); value /= unary(); }
+          else value *= unary();
+        }
+        return value;
+      }
+
+      function addition() {
+        let value = multiplication();
+        while (peek()?.type === '+' || peek()?.type === '-') {
+          const operator = take().type;
+          const right = multiplication();
+          value = operator === '+' ? value + right : value - right;
+        }
+        return value;
+      }
+
+      if (!tokens.length) throw new Error('Empty expression');
+      const result = addition();
+      if (position !== tokens.length) throw new Error('Unexpected input');
+      if (!Number.isFinite(result)) throw new Error('Result is not finite');
+      return result;
+    }
+
+    function calculate() {
+      const expression = display.value.trim();
+      try {
+        const result = parse(expression);
+        const formatted = Number(result.toPrecision(12)).toString();
+        display.value = formatted;
+        historyItems = [...historyItems, { expression, result: formatted }].slice(-30);
+        saveHistory();
+        renderHistory();
       } catch {
         display.value = 'Error';
       }
+      display.focus();
     }
 
-    // Add to history
-    function addHistory(entry) {
-      historyArray.push(entry);
-      localStorage.setItem('calcHistory', JSON.stringify(historyArray));
-      updateHistory();
-    }
+    document.getElementById('keypad').addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.action === 'append') append(button.dataset.value);
+      if (button.dataset.action === 'clear') display.value = '';
+      if (button.dataset.action === 'backspace') {
+        const start = display.selectionStart ?? display.value.length;
+        const end = display.selectionEnd ?? display.value.length;
+        if (start === end && start > 0) display.setRangeText('', start - 1, end, 'end');
+        else display.setRangeText('', start, end, 'end');
+        display.focus();
+      }
+      if (button.dataset.action === 'equals') calculate();
+    });
+
+    display.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === '=') { event.preventDefault(); calculate(); }
+      if (event.key === 'Escape') { display.value = ''; }
+    });
+
+    document.getElementById('clearHistory').addEventListener('click', () => {
+      historyItems = [];
+      saveHistory();
+      renderHistory();
+    });
+
+    const themeSelect = document.getElementById('themeSelect');
+    const savedTheme = loadStored(THEME_KEY, 'dark');
+    if (['dark', 'light', 'ocean'].includes(savedTheme)) document.body.dataset.theme = themeSelect.value = savedTheme;
+    themeSelect.addEventListener('change', () => {
+      document.body.dataset.theme = themeSelect.value;
+      try { localStorage.setItem(THEME_KEY, themeSelect.value); } catch { /* Storage may be unavailable. */ }
+    });
+
+    renderHistory();
   </script>
 </body>
 </html>

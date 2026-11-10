@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Music Player</title>
 <style>
+  * {
+    box-sizing: border-box;
+  }
+
   body {
     font-family: 'Arial', sans-serif;
     background-color: #121212;
@@ -31,12 +35,20 @@
   }
 
   /* Style for theme select */
-  #extensionSelect {
+  #extensionSelect,
+  #themeSearch {
     padding: 8px 12px;
     font-size: 1em;
     border-radius: 5px;
     border: none;
+  }
+
+  #extensionSelect {
     cursor: pointer;
+  }
+
+  #themeSearch {
+    width: min(220px, 100%);
   }
 
   /* Player container style */
@@ -138,14 +150,124 @@
     background-color: #689f38;
   }
 
-  /* Responsive adjustments for smaller screens */
-  @media (max-width: 500px) {
+  /* Responsive layout and keyboard/touch improvements */
+  body {
+    min-height: 100vh;
+    padding: clamp(16px, 4vw, 40px);
+    background: radial-gradient(circle at top, #29203a 0, #121212 48%);
+  }
+
+  .title {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    margin-top: 0;
+    margin-bottom: 18px;
+  }
+
+  .theme-select-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #extensionSelect,
+  #themeSearch {
+    min-height: 44px;
+    max-width: 100%;
+  }
+
+  .player-container {
+    width: min(100%, 560px);
+    max-width: 100%;
+    padding: clamp(18px, 4vw, 28px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+  }
+
+  #song-title {
+    overflow-wrap: anywhere;
+  }
+
+  #audio-player {
+    display: block;
+    min-height: 44px;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  button {
+    min-width: 0;
+    min-height: 46px;
+    margin: 0;
+    padding: 10px 12px;
+    color: #fff;
+    font-weight: 600;
+    touch-action: manipulation;
+  }
+
+  button:focus-visible,
+  #extensionSelect:focus-visible,
+  #volume-slider:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .download-section,
+  .volume-control {
+    margin-top: 18px;
+  }
+
+  .download-btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .volume-control {
+    gap: 10px;
+  }
+
+  #volume-slider {
+    width: min(220px, 65%);
+    accent-color: #ff4081;
+    cursor: pointer;
+  }
+
+  @media (min-width: 700px) {
     .controls {
-      flex-direction: column;
-      align-items: center;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
+  }
+
+  @media (max-width: 420px) {
+    body {
+      padding: 16px 12px;
+    }
+
+    .controls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .controls a {
+      display: block;
+    }
+
+    .controls a button {
+      width: 100%;
+    }
+
+    .volume-control {
+      flex-wrap: wrap;
+    }
+
     #volume-slider {
-      width: 100px;
+      width: 100%;
+      margin-left: 0;
     }
   }
 </style>
@@ -156,6 +278,8 @@
 
 <!-- Theme Select -->
 <div class="theme-select-container">
+  <label for="themeSearch" style="margin-right:8px; font-weight:bold;">Search themes:</label>
+  <input id="themeSearch" type="search" placeholder="Type a theme name" autocomplete="off" />
   <label for="extensionSelect" style="margin-right:8px; font-weight:bold;">Select Theme:</label>
   <select id="extensionSelect" name="extension">
     <option value="default">Default</option>
@@ -168,6 +292,9 @@
     <option value="darkblue">Dark Blue</option>
     <option value="darkyellow">Dark Yellow</option>
     <option value="lime">Lime</option>
+    <option value="purple">Purple</option>
+    <option value="teal">Teal</option>
+    <option value="coral">Coral</option>
   </select>
 </div>
 
@@ -175,8 +302,8 @@
   <div class="song-info">
     <h2 id="song-title">Tonp</h2>
   </div>
-  <audio id="audio-player" controls></audio>
-  <div class="controls">
+  <audio id="audio-player" controls preload="metadata" aria-label="Music playback controls"></audio>
+  <div class="controls" aria-label="Song controls">
     <button id="prev-btn">Previous</button>
     <button id="play-pause-btn">Play</button>
     <button id="next-btn">Next</button>
@@ -230,6 +357,14 @@
   const loopBtn = document.getElementById('loop-btn');
   const titleElement = document.getElementById('main-title');
   const themeSelect = document.getElementById('extensionSelect');
+  const themeSearch = document.getElementById('themeSearch');
+
+  themeSearch.addEventListener('input', () => {
+    const query = themeSearch.value.trim().toLowerCase();
+    Array.from(themeSelect.options).forEach(option => {
+      option.hidden = !option.textContent.toLowerCase().includes(query);
+    });
+  });
 
   // Load initial song
   loadSong(currentSongIndex);
@@ -241,11 +376,26 @@
     playPauseBtn.textContent = 'Play';
   }
 
+  function playAudio() {
+    const playRequest = audioPlayer.play();
+    if (playRequest && typeof playRequest.catch === 'function') {
+      playRequest.catch(() => {
+        playPauseBtn.textContent = 'Play';
+      });
+    }
+  }
+
+  audioPlayer.addEventListener('play', () => {
+    playPauseBtn.textContent = 'Pause';
+  });
+  audioPlayer.addEventListener('pause', () => {
+    playPauseBtn.textContent = 'Play';
+  });
+
   // Play/Pause toggle
   document.getElementById('play-pause-btn').addEventListener('click', () => {
     if (audioPlayer.paused || audioPlayer.ended) {
-      audioPlayer.play();
-      playPauseBtn.textContent = 'Pause';
+      playAudio();
     } else {
       audioPlayer.pause();
       playPauseBtn.textContent = 'Play';
@@ -256,7 +406,7 @@
   audioPlayer.addEventListener('ended', () => {
     if (isLooping) {
       audioPlayer.currentTime = 0;
-      audioPlayer.play();
+      playAudio();
     } else {
       nextSong();
     }
@@ -266,8 +416,7 @@
   document.getElementById('prev-btn').addEventListener('click', () => {
     currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
     loadSong(currentSongIndex);
-    audioPlayer.play();
-    playPauseBtn.textContent = 'Pause';
+    playAudio();
   });
 
   // Next song
@@ -278,8 +427,7 @@
   function nextSong() {
     currentSongIndex = (currentSongIndex + 1) % songs.length;
     loadSong(currentSongIndex);
-    audioPlayer.play();
-    playPauseBtn.textContent = 'Pause';
+    playAudio();
   }
 
   // Exit button
@@ -377,6 +525,24 @@
         document.body.style.color = '#000'; // Contrast text
         titleElement.style.color = '#000';
         updateButtonColors('#00FF00', '#000');
+        break;
+      case 'purple':
+        document.body.style.background = '#512DA8';
+        document.body.style.color = '#fff';
+        titleElement.style.color = '#fff';
+        updateButtonColors('#512DA8');
+        break;
+      case 'teal':
+        document.body.style.background = '#00897B';
+        document.body.style.color = '#fff';
+        titleElement.style.color = '#fff';
+        updateButtonColors('#00897B');
+        break;
+      case 'coral':
+        document.body.style.background = '#FF7F50';
+        document.body.style.color = '#000';
+        titleElement.style.color = '#000';
+        updateButtonColors('#FF7F50', '#000');
         break;
     }
   });

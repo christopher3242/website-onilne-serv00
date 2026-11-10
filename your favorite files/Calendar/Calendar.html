@@ -3,500 +3,664 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Calendar with Schedule &amp; Edit</title>
+<meta name="theme-color" content="#102a43" />
+<title>Calendar &amp; Schedule</title>
 <style>
+  :root {
+    color-scheme: light;
+    --navy: #102a43;
+    --blue: #1769aa;
+    --blue-dark: #12558d;
+    --mint: #20a786;
+    --ink: #183247;
+    --muted: #62788a;
+    --line: #e2eaf0;
+    --surface: #fff;
+    --page: #f2f6fa;
+    --soft-surface: #f7f9fb;
+    --today-surface: #edf7ff;
+    --today-border: #8ec8f2;
+    --input-border: #d5e0e8;
+    --shadow: 0 12px 35px rgba(16, 42, 67, .09);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #e4edf5;
+    --muted: #a6b6c5;
+    --line: #35495b;
+    --surface: #1d2d3b;
+    --page: #111d28;
+    --soft-surface: #243645;
+    --today-surface: #173b56;
+    --today-border: #397ca8;
+    --input-border: #405668;
+    --shadow: 0 12px 35px rgba(0, 0, 0, .22);
+  }
+  :root[data-theme="dark"] .app-header { background: linear-gradient(120deg, #0b1925, #123b5c); }
+  :root[data-theme="dark"] .nav-btn,
+  :root[data-theme="dark"] .secondary-btn,
+  :root[data-theme="dark"] .schedule-item,
+  :root[data-theme="dark"] #editFormContainer { color: var(--ink); background: var(--surface); }
+  :root[data-theme="dark"] .nav-btn:hover,
+  :root[data-theme="dark"] .secondary-btn:hover { background: #2b4051; }
+  :root[data-theme="dark"] td { border-color: #304252; }
+  :root[data-theme="dark"] td.empty { border-color: transparent; }
+  :root[data-theme="dark"] .day-event { background: #214d43; color: #a9e4d0; }
+  :root[data-theme="dark"] .actionBtns button { color: #a9d8fa; background: #263f52; }
+  :root[data-theme="dark"] .actionBtns .deleteBtn { color: #ffb3b7; background: #4a2d34; }
+  :root[data-theme="dark"] .danger-btn { border-color: #70464a; color: #ffb3b7; background: #39282c; }
+  :root[data-theme="dark"] .empty-state { border-color: #526779; }
+  :root[data-theme="dark"] .exit-link button { color: #fff; }
+  * { box-sizing: border-box; }
   body {
-    font-family: Arial, sans-serif;
-    padding: 20px;
-    background-color: #054b8d;
-    color: #fff;
     margin: 0;
+    min-height: 100vh;
+    background: var(--page);
+    color: var(--ink);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  h1 {
-    text-align: center;
-    margin-bottom: 15px;
-    font-size: 1.8em;
-  }
-  #currentTime {
-    text-align: center;
-    font-size: 1.2em;
-    margin-bottom: 15px;
-  }
-  #topControls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-  #controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-  select, button {
-    margin: 5px;
-    padding: 8px 12px;
-    font-size: 1em;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
-  }
-  button {
-    background-color: #4CAF50;
-    color: white;
-    transition: background-color 0.2s;
-  }
-  button:hover {
-    background-color: #45a049;
-  }
-  #exitBtn {
-    background-color: #f44336;
-  }
-  #calendar {
-    max-width: 95%;
-    margin: 20px auto;
-    background-color: rgba(255,255,255,0.2);
-    padding: 10px;
-    border-radius: 8px;
-    overflow-x: auto;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 600px;
-  }
-  th {
-    background-color: #4CAF50;
-    color: white;
-    padding: 10px 0;
-    text-align: center;
-    font-size: 1em;
-  }
-  td {
-    border: 1px solid #ddd;
-    height: 100px;
-    vertical-align: top;
-    padding: 5px;
-    background-color: #fff;
-    color: #000;
-    font-size: 0.9em;
-    position: relative;
-  }
-  /* Highlight today's date */
-  .today {
-    font-weight: bold;
-    background-color: #ffffcc;
-  }
-  /* Indicators inside date cells */
-  td div {
-    margin: 2px 0;
-  }
-  /* Schedule section styles */
-  #schedule {
-    margin-top: 20px;
-  }
-  #schedule h2, #schedule h3 {
-    margin-bottom: 8px;
-  }
-  #scheduleList {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 20px 0;
-  }
-  #scheduleList li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px;
-    border-bottom: 1px solid #ccc;
-    background-color: rgba(255, 255, 255, 0.2);
-    border-radius: 4px;
-    flex-wrap: wrap;
-  }
-  .task-info {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .circle {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    display: inline-block;
-    margin-right: 8px;
-  }
-  .actionBtns button {
-    background: transparent;
-    border: none;
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+  .app-header {
     color: #fff;
-    font-size: 0.9em;
-    margin-left: 8px;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 4px;
-    transition: background-color 0.2s;
+    background: linear-gradient(120deg, #102a43, #1769aa);
+    padding: 26px max(20px, calc((100vw - 1180px) / 2));
   }
-  .actionBtns button:hover {
-    background-color: rgba(255,255,255,0.2);
+  .header-inner { max-width: 1180px; margin: auto; }
+  .eyebrow { margin: 0 0 5px; color: #b9ddf7; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .header-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+  h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.25rem); letter-spacing: -.03em; }
+  #currentTime { margin-top: 7px; color: #d8eafa; font-size: .94rem; }
+  .exit-link { color: white; text-decoration: none; }
+  .exit-link button { border: 1px solid rgba(255,255,255,.45); background: transparent; color: #fff; border-radius: 9px; padding: 9px 15px; }
+  .exit-link button:hover { background: rgba(255,255,255,.12); }
+  main { max-width: 1180px; padding: 24px 20px 48px; margin: auto; }
+  .toolbar, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px; margin-bottom: 20px; }
+  .month-controls, .toolbar-actions { display: flex; align-items: center; gap: 9px; }
+  .toolbar-actions { flex-wrap: wrap; }
+  .time-format-control { white-space: nowrap; }
+
+  select, .nav-btn, .primary-btn, .secondary-btn, .danger-btn {
+    min-height: 42px; border-radius: 9px; padding: 9px 13px; border: 1px solid var(--line); color: var(--ink); background: #fff;
   }
-  /* Add task form styles */
-  #addTaskForm {
-    display: flex;
-    flex-direction: column;
-    max-width: 400px;
-    margin: 10px auto 0 auto;
+  select:focus, input:focus, textarea:focus, button:focus-visible { outline: 3px solid rgba(23,105,170,.25); outline-offset: 1px; }
+  .nav-btn { min-width: 42px; font-size: 1.1rem; }
+  .nav-btn:hover, .secondary-btn:hover { background: #f1f6fa; }
+  .primary-btn { border-color: var(--blue); background: var(--blue); color: white; font-weight: 650; }
+  .primary-btn:hover { background: var(--blue-dark); }
+  .content-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, .85fr); gap: 20px; align-items: start; }
+  .panel { padding: 20px; }
+  .panel-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+  h2 { margin: 0; font-size: 1.2rem; }
+  .subheading { margin: 0; color: var(--muted); font-size: .88rem; }
+  #calendar { width: 100%; }
+  table { width: 100%; border-collapse: separate; border-spacing: 5px; table-layout: fixed; }
+  th { padding: 8px 2px; color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; }
+  td { height: 92px; padding: 8px; vertical-align: top; background: var(--soft-surface); border: 1px solid #edf1f5; border-radius: 10px; }
+  td.empty { background: transparent; border-color: transparent; }
+  td.today { background: var(--today-surface); border-color: var(--today-border); }
+  .day-number { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: .9rem; font-weight: 650; }
+  .today .day-number { color: white; background: var(--blue); }
+  .day-items { display: grid; gap: 4px; margin-top: 5px; }
+  .day-event { overflow: hidden; padding: 3px 5px; border-radius: 5px; background: #dff3ed; color: #17634f; font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
+  .schedule-panel { min-height: 220px; }
+  #scheduleList { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .schedule-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+  .task-info { display: flex; gap: 10px; min-width: 0; }
+  .circle { flex: 0 0 11px; width: 11px; height: 11px; margin-top: 5px; border-radius: 50%; }
+  .task-copy { min-width: 0; overflow-wrap: anywhere; }
+  .task-title { display: block; margin-bottom: 3px; }
+  .task-meta, .task-details { color: var(--muted); font-size: .84rem; }
+  .task-details { margin: 7px 0 0; white-space: pre-wrap; }
+  .actionBtns { display: flex; flex: 0 0 auto; gap: 4px; }
+  .actionBtns button { border: 0; border-radius: 7px; padding: 7px 9px; color: var(--blue); background: #eef6fc; font-size: .82rem; }
+  .actionBtns .deleteBtn { color: #b43b42; background: #fff1f1; }
+  .empty-state { padding: 22px 12px; border: 1px dashed #cbd8e2; border-radius: 10px; color: var(--muted); text-align: center; }
+  .add-panel { margin-top: 20px; }
+  #addTaskForm, #editForm { display: grid; gap: 8px; }
+  label { color: var(--ink); font-size: .88rem; font-weight: 650; }
+  input, textarea { width: 100%; min-height: 42px; padding: 10px 11px; border: 1px solid var(--input-border); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  select { color: var(--ink); background: var(--surface); }
+  textarea { min-height: 84px; resize: vertical; }
+  .date-time-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .date-input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+  .date-input-row .secondary-btn { min-height: 42px; padding: 8px 11px; }
+  .schedule-item { border-left: 5px solid var(--task-color, var(--blue)); }
+  #addTaskForm .primary-btn { justify-self: start; margin-top: 5px; }
+  #editOverlay { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; overflow-y: auto; padding: 18px; background: rgba(8, 25, 40, .62); }
+  #editFormContainer { width: min(100%, 470px); padding: 24px; border-radius: 16px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  #editFormContainer h2 { margin: 0 0 17px; }
+  .dialog-actions { display: flex; gap: 9px; margin-top: 6px; }
+  .danger-btn { border-color: #f1c7c9; color: #a52f37; background: #fff4f4; }
+  @media (max-width: 800px) {
+    .content-grid { grid-template-columns: 1fr; }
+    .schedule-panel { order: 2; }
   }
-  #addTaskForm label {
-    margin-bottom: 4px;
-    font-weight: bold;
+  @media (max-width: 560px) {
+    .app-header { padding: 20px 16px; }
+    main { padding: 14px 12px 32px; }
+    .header-row { align-items: flex-start; }
+    .exit-link button { padding: 8px 10px; }
+    .toolbar { align-items: stretch; flex-direction: column; padding: 11px; }
+    .month-controls { display: grid; grid-template-columns: 42px minmax(0, 1fr) minmax(76px, .7fr) 42px; gap: 6px; }
+    .month-controls select { min-width: 0; width: 100%; padding: 8px 6px; }
+    .toolbar-actions { justify-content: stretch; }
+    .toolbar-actions button { flex: 1; }
+    .panel { padding: 14px; border-radius: 13px; }
+    table { border-spacing: 2px; }
+    th { padding: 5px 0; font-size: .68rem; }
+    td { height: 62px; padding: 3px; border-radius: 7px; }
+    .day-number { width: 24px; height: 24px; font-size: .8rem; }
+    .day-items { gap: 2px; margin-top: 3px; }
+    .day-event { padding: 2px 3px; font-size: .59rem; }
+    .schedule-item { padding: 10px; }
+    .actionBtns { flex-direction: column; }
+    .actionBtns button { padding: 6px; }
+    .date-time-fields { grid-template-columns: 1fr; gap: 8px; }
   }
-  #addTaskForm input, #addTaskForm textarea {
-    margin-bottom: 10px;
-    padding: 8px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-    font-size: 1em;
-  }
-  #addTaskForm button {
-    align-self: flex-start;
-    padding: 8px 16px;
-    font-size: 1em;
-    border: none;
-    border-radius: 4px;
-    background-color: #4CAF50;
-    color: white;
-    cursor: pointer;
-  }
-  #addTaskForm button:hover {
-    background-color: #45a049;
-  }
-  /* Overlay for editing */
-  #editOverlay {
-    position: fixed;
-    top: 0; left: 0; right:0; bottom:0;
-    background: rgba(0,0,0,0.5);
-    display: none;
-    align-items:center;
-    justify-content: center;
-    z-index: 999;
-    padding: 20px;
-  }
-  #editFormContainer {
-    background: #fff;
-    padding: 20px;
-    border-radius: 8px;
-    max-width: 400px;
-    width: 100%;
-    box-shadow: 0 0 15px rgba(0,0,0,0.3);
-  }
-  #editForm label {
-    display: block;
-    margin-bottom: 4px;
-    font-weight: bold;
-  }
-  #editForm input, #editForm textarea {
-    width: 100%;
-    box-sizing: border-box;
-    margin-bottom: 10px;
-    padding: 8px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-    font-size: 1em;
-  }
-  #editForm button {
-    padding: 8px 16px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 1em;
-  }
-  #saveBtn {
-    background-color: #4CAF50;
-    color: white;
-  }
-  #cancelEdit {
-    background-color: #f44336;
-    color: white;
-    margin-left: 10px;
-  }
-  /* Responsive adjustments */
-  @media(max-width: 600px){
-    body {
-      padding: 10px;
-    }
-    h1 {
-      font-size: 1.5em;
-    }
-    #currentTime {
-      font-size: 1em;
-    }
-    #calendar {
-      padding: 5px;
-    }
-    table {
-      min-width: 100%;
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: background-color .16s ease, transform .16s ease; }
+    button:active { transform: translateY(1px); }
   }
 </style>
 </head>
 <body>
-<h1>Calendar with Schedule &amp; Edit</h1>
-<a href="../../your%20favorite.html"><button id="exitBtn">Exit</button></a>
-<div id="currentTime"></div>
-<div id="controls" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px;">
-  <label for="monthSelect">Month:</label>
-  <select id="monthSelect"></select>
-  <label for="yearSelect">Year:</label>
-  <select id="yearSelect"></select>
-  <button id="generateBtn">Generate Calendar</button>
-  <button id="todayBtn">Today</button>
-</div>
-<div id="calendar"></div>
-<div id="schedule">
-  <h2>Tasks, Events &amp; Appointments</h2>
-  <ul id="scheduleList"></ul>
-  <h3>Add New</h3>
-  <form id="addTaskForm" aria-label="Add New Task">
-    <label for="taskTitle">Title:</label>
-    <input id="taskTitle" placeholder="Title" required type="text" />
-    <label for="taskDetails">Details:</label>
-    <textarea id="taskDetails" placeholder="Details" rows="3"></textarea>
-    <label for="taskDate">Date:</label>
-    <input id="taskDate" required type="date" />
-    <label for="taskTime">Time:</label>
-    <input id="taskTime" required type="time" />
-    <button type="submit">Add</button>
-  </form>
-</div>
-<!-- Overlay for editing -->
-<div id="editOverlay" role="dialog" aria-modal="true" aria-labelledby="editDialogTitle" aria-describedby="editDialogDesc">
+<header class="app-header">
+  <div class="header-inner">
+    <p class="eyebrow">Your plans, all in one place</p>
+    <div class="header-row">
+      <div>
+        <h1>Calendar &amp; Schedule</h1>
+        <div id="currentTime" aria-live="polite"></div>
+      </div>
+      <a class="exit-link" href="../../your%20favorite.html"><button id="exitBtn" type="button">Exit</button></a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="toolbar" aria-label="Calendar controls">
+    <div class="month-controls">
+      <button class="nav-btn" id="previousMonth" type="button" aria-label="Previous month">‹</button>
+      <select id="monthSelect" aria-label="Month"></select>
+      <select id="yearSelect" aria-label="Year"></select>
+      <button class="nav-btn" id="nextMonth" type="button" aria-label="Next month">›</button>
+    </div>
+    <div class="toolbar-actions">
+      <button class="secondary-btn" id="todayBtn" type="button">Today</button>
+      <button class="secondary-btn" id="syncDateBtn" type="button">Sync date</button>
+      <button class="secondary-btn" id="themeBtn" type="button" aria-pressed="false">Dark theme</button>
+      <label class="time-format-control" for="timeFormat">Time format</label>
+      <select id="timeFormat" aria-label="Time format">
+        <option value="12">12-hour</option>
+        <option value="24">24-hour</option>
+      </select>
+      <button class="primary-btn" id="generateBtn" type="button">Show month</button>
+      <button class="secondary-btn" id="exportBtn" type="button">Export JSON</button>
+      <button class="secondary-btn" id="importBtn" type="button">Import JSON</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden />
+    </div>
+  </section>
+  <div class="content-grid">
+    <section class="panel" aria-labelledby="calendarHeading">
+      <div class="panel-heading">
+        <h2 id="calendarHeading">Calendar</h2>
+        <p class="subheading">Your scheduled items</p>
+      </div>
+      <div id="calendar" aria-live="polite"></div>
+    </section>
+    <section class="panel schedule-panel" aria-labelledby="scheduleHeading">
+      <div class="panel-heading">
+        <h2 id="scheduleHeading">Upcoming schedule</h2>
+        <p class="subheading" id="taskCount"></p>
+      </div>
+      <ul id="scheduleList"></ul>
+    </section>
+  </div>
+  <section class="panel add-panel" aria-labelledby="addHeading">
+    <div class="panel-heading">
+      <h2 id="addHeading">Add a task, event, or appointment</h2>
+    </div>
+    <form id="addTaskForm" aria-label="Add schedule entry">
+      <label for="taskTitle">Title</label>
+      <input id="taskTitle" placeholder="e.g. Team meeting" required maxlength="120" type="text" />
+      <label for="taskDetails">Details <span class="subheading">(optional)</span></label>
+      <textarea id="taskDetails" placeholder="Add notes or a location" maxlength="1000"></textarea>
+      <div class="date-time-fields">
+        <div><label for="taskDate">Date</label><div class="date-input-row"><input id="taskDate" required type="date" /><button class="secondary-btn" id="todayDateBtn" type="button">Today</button></div></div>
+        <div><label for="taskTime">Time</label><input id="taskTime" required type="time" /></div>
+      </div>
+      <label for="taskColor">List color</label>
+      <select id="taskColor">
+        <option value="#1769aa">Blue</option>
+        <option value="#20a786">Green</option>
+        <option value="#e58a20">Orange</option>
+        <option value="#d94f5c">Red</option>
+        <option value="#8057b7">Purple</option>
+        <option value="#b8860b">Gold</option>
+      </select>
+      <button class="primary-btn" type="submit">Add to schedule</button>
+    </form>
+  </section>
+</main>
+<div id="editOverlay" role="dialog" aria-modal="true" aria-labelledby="editDialogTitle">
   <div id="editFormContainer">
-    <h3 id="editDialogTitle">Edit Entry</h3>
-    <form id="editForm" aria-label="Edit Schedule Entry">
-      <label for="editTitle">Title:</label>
-      <input id="editTitle" placeholder="Title" required type="text" />
-      <label for="editDetails">Details:</label>
-      <textarea id="editDetails" rows="3" required></textarea>
-      <label for="editDate">Date:</label>
-      <input id="editDate" required type="date" />
-      <label for="editTime">Time:</label>
-      <input id="editTime" required type="time" />
-      <div style="margin-top:10px;">
-        <button id="saveBtn" type="submit">Save</button>
-        <button type="button" id="cancelEdit">Cancel</button>
+    <h2 id="editDialogTitle">Edit schedule entry</h2>
+    <form id="editForm" aria-label="Edit schedule entry">
+      <label for="editTitle">Title</label>
+      <input id="editTitle" required maxlength="120" type="text" />
+      <label for="editDetails">Details</label>
+      <textarea id="editDetails" maxlength="1000"></textarea>
+      <div class="date-time-fields">
+        <div><label for="editDate">Date</label><input id="editDate" required type="date" /></div>
+        <div><label for="editTime">Time</label><input id="editTime" required type="time" /></div>
+      </div>
+      <label for="editColor">List color</label>
+      <select id="editColor">
+        <option value="#1769aa">Blue</option>
+        <option value="#20a786">Green</option>
+        <option value="#e58a20">Orange</option>
+        <option value="#d94f5c">Red</option>
+        <option value="#8057b7">Purple</option>
+        <option value="#b8860b">Gold</option>
+      </select>
+      <div class="dialog-actions">
+        <button class="primary-btn" id="saveBtn" type="submit">Save changes</button>
+        <button class="danger-btn" type="button" id="cancelEdit">Cancel</button>
       </div>
     </form>
   </div>
 </div>
-
 <script>
-  // JavaScript for Tasks, Events & Appointments Synchronization
-
   const monthSelect = document.getElementById('monthSelect');
   const yearSelect = document.getElementById('yearSelect');
-  const generateBtn = document.getElementById('generateBtn');
   const currentTimeDiv = document.getElementById('currentTime');
+  const timeFormatSelect = document.getElementById('timeFormat');
+  const themeBtn = document.getElementById('themeBtn');
   const scheduleList = document.getElementById('scheduleList');
   const addTaskForm = document.getElementById('addTaskForm');
-  const taskTitleInput = document.getElementById('taskTitle');
-  const taskDetailsInput = document.getElementById('taskDetails');
-  const taskDateInput = document.getElementById('taskDate');
-  const taskTimeInput = document.getElementById('taskTime');
   const calendarDiv = document.getElementById('calendar');
-  const todayBtn = document.getElementById('todayBtn');
   const overlay = document.getElementById('editOverlay');
   const editForm = document.getElementById('editForm');
   const editTitle = document.getElementById('editTitle');
   const editDetails = document.getElementById('editDetails');
   const editDate = document.getElementById('editDate');
   const editTime = document.getElementById('editTime');
-  const cancelEditBtn = document.getElementById('cancelEdit');
+  const editColor = document.getElementById('editColor');
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const storageKey = 'calendarScheduleItems';
+  const allowedColors = new Set(['#1769aa', '#20a786', '#e58a20', '#d94f5c', '#8057b7', '#b8860b']);
+  let scheduleItems = loadSchedule();
+  let currentEditId = null;
+  function setTheme(theme) {
+    const dark = theme === 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    themeBtn.textContent = dark ? 'Light theme' : 'Dark theme';
+    themeBtn.setAttribute('aria-pressed', String(dark));
+  }
+  try {
+    setTheme(localStorage.getItem('calendarTheme') || 'light');
+  } catch (error) {
+    setTheme('light');
+  }
+  themeBtn.addEventListener('click', () => {
+    const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    try {
+      localStorage.setItem('calendarTheme', nextTheme);
+    } catch (error) {
+      // The selected theme still applies for this session.
+    }
+  });
+  try {
+    const savedTimeFormat = localStorage.getItem('calendarTimeFormat');
+    if (savedTimeFormat === '24') timeFormatSelect.value = '24';
+  } catch (error) {
+    // Use the default format when browser storage is unavailable.
+  }
 
-  const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
+  function loadSchedule() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      return Array.isArray(saved) ? saved.filter(item => item && typeof item.id === 'string' && typeof item.title === 'string' && typeof item.date === 'string' && typeof item.time === 'string') : [];
+    } catch (error) {
+      return [];
+    }
+  }
 
-  let scheduleItems = []; // All tasks, events, appointments
-  let currentEditIndex = null;
+  function saveSchedule() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(scheduleItems));
+    } catch (error) {
+      // The schedule remains usable for this session if browser storage is unavailable.
+    }
+  }
 
-  // Populate month select options
-  function populateMonths() {
+  function localDateString(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+
+  function formatTime(time) {
+    if (timeFormatSelect.value === '24') return time;
+    const [hour, minute] = time.split(':').map(Number);
+    const suffix = hour >= 12 ? 'PM' : 'AM';
+    return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${suffix}`;
+  }
+
+  function populateControls() {
     months.forEach((name, index) => {
       const option = document.createElement('option');
       option.value = index;
       option.textContent = name;
       monthSelect.appendChild(option);
     });
-  }
-
-  // Populate year select options
-  function populateYears() {
-    const currentYear = new Date().getFullYear();
-    for(let y = currentYear - 10; y <= currentYear + 10; y++) {
+    for (let year = 1582; year <= 2200; year++) {
       const option = document.createElement('option');
-      option.value = y;
-      option.textContent = y;
-      if(y === currentYear) option.selected = true;
+      option.value = year;
+      option.textContent = year;
       yearSelect.appendChild(option);
     }
+    setSelectedMonth(new Date());
   }
 
-  // Generate calendar grid
-  function generateCalendar() {
-    const selectedMonth = parseInt(monthSelect.value);
-    const selectedYear = parseInt(yearSelect.value);
-    const today = new Date();
+  function setSelectedMonth(date) {
+    let year = date.getFullYear();
+    if (!Array.from(yearSelect.options).some(option => Number(option.value) === year)) {
+      const option = document.createElement('option');
+      option.value = year;
+      option.textContent = year;
+      yearSelect.appendChild(option);
+    }
+    monthSelect.value = date.getMonth();
+    yearSelect.value = year;
+  }
 
+  function generateCalendar() {
+    const selectedMonth = Number(monthSelect.value);
+    const selectedYear = Number(yearSelect.value);
+    const today = new Date();
     const firstDay = new Date(selectedYear, selectedMonth, 1).getDay();
     const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
-
-    let html = '<table><thead><tr>';
+    const table = document.createElement('table');
+    const head = document.createElement('thead');
+    const headerRow = document.createElement('tr');
     ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => {
-      html += `<th>${day}</th>`;
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = day;
+      headerRow.appendChild(th);
     });
-    html += '</tr></thead><tbody>';
-
-    let date = 1;
-    for(let week=0; week<6; week++) {
-      html += '<tr>';
-      for(let day=0; day<7; day++) {
-        if((week===0 && day<firstDay) || date > daysInMonth){
-          html += '<td></td>';
+    head.appendChild(headerRow);
+    table.appendChild(head);
+    const body = document.createElement('tbody');
+    let dayNumber = 1;
+    for (let week = 0; week < 6 && dayNumber <= daysInMonth; week++) {
+      const row = document.createElement('tr');
+      for (let day = 0; day < 7; day++) {
+        const cell = document.createElement('td');
+        if ((week === 0 && day < firstDay) || dayNumber > daysInMonth) {
+          cell.className = 'empty';
+          cell.setAttribute('aria-hidden', 'true');
         } else {
-          const isToday = selectedYear===today.getFullYear() && selectedMonth===today.getMonth() && date===today.getDate();
-          const classes = isToday ? 'today' : '';
-          const dateStr = `${selectedYear}-${String(selectedMonth+1).padStart(2,'0')}-${String(date).padStart(2,'0')}`;
-          const itemsForDate = scheduleItems.filter(item => item.date === dateStr);
-          const indicator = itemsForDate.length > 0 ? '<small style="color:red;">●</small>' : '';
-          html += `<td class="${classes}"><div>${date}</div><div title="${itemsForDate.map(i=>i.title).join(', ')}">${indicator}</div></td>`;
-          date++;
+          const dateString = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(dayNumber).padStart(2, '0')}`;
+          const isToday = selectedYear === today.getFullYear() && selectedMonth === today.getMonth() && dayNumber === today.getDate();
+          if (isToday) cell.classList.add('today');
+          const number = document.createElement('span');
+          number.className = 'day-number';
+          number.textContent = dayNumber;
+          cell.appendChild(number);
+          const dayItems = scheduleItems.filter(item => item.date === dateString).sort((a, b) => a.time.localeCompare(b.time));
+          if (dayItems.length) {
+            const itemContainer = document.createElement('div');
+            itemContainer.className = 'day-items';
+            dayItems.slice(0, 2).forEach(item => {
+              const event = document.createElement('div');
+              event.className = 'day-event';
+              event.textContent = `${formatTime(item.time)} ${item.title}`;
+              event.title = `${formatTime(item.time)} ${item.title}`;
+              itemContainer.appendChild(event);
+            });
+            if (dayItems.length > 2) {
+              const more = document.createElement('div');
+              more.className = 'day-event';
+              more.textContent = `+${dayItems.length - 2} more`;
+              itemContainer.appendChild(more);
+            }
+            cell.appendChild(itemContainer);
+          }
+          dayNumber++;
         }
+        row.appendChild(cell);
       }
-      html += '</tr>';
-      if(date > daysInMonth) break;
+      body.appendChild(row);
     }
-    html += '</tbody></table>';
-    calendarDiv.innerHTML = html;
+    table.appendChild(body);
+    calendarDiv.replaceChildren(table);
+    document.getElementById('calendarHeading').textContent = `${months[selectedMonth]} ${selectedYear}`;
   }
 
-  // Show current time
+  function displaySchedule() {
+    scheduleList.replaceChildren();
+    const sortedItems = scheduleItems.slice().sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+    document.getElementById('taskCount').textContent = `${sortedItems.length} ${sortedItems.length === 1 ? 'item' : 'items'}`;
+    if (!sortedItems.length) {
+      const empty = document.createElement('li');
+      empty.className = 'empty-state';
+      empty.textContent = 'Nothing scheduled yet. Add your first item below.';
+      scheduleList.appendChild(empty);
+      return;
+    }
+    sortedItems.forEach(item => {
+      const color = allowedColors.has(item.color) ? item.color : '#1769aa';
+      const li = document.createElement('li');
+      li.className = 'schedule-item';
+      li.style.setProperty('--task-color', color);
+      const info = document.createElement('div');
+      info.className = 'task-info';
+      const circle = document.createElement('span');
+      circle.className = 'circle';
+      circle.style.backgroundColor = color;
+      circle.setAttribute('aria-hidden', 'true');
+      const copy = document.createElement('div');
+      copy.className = 'task-copy';
+      const title = document.createElement('strong');
+      title.className = 'task-title';
+      title.textContent = item.title;
+      const meta = document.createElement('span');
+      meta.className = 'task-meta';
+      meta.textContent = `${item.date} · ${formatTime(item.time)}`;
+      copy.append(title, meta);
+      if (item.details) {
+        const details = document.createElement('p');
+        details.className = 'task-details';
+        details.textContent = item.details;
+        copy.appendChild(details);
+      }
+      info.append(circle, copy);
+      const actions = document.createElement('div');
+      actions.className = 'actionBtns';
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.dataset.id = item.id;
+      editButton.className = 'editBtn';
+      editButton.textContent = 'Edit';
+      editButton.setAttribute('aria-label', `Edit ${item.title}`);
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.dataset.id = item.id;
+      deleteButton.className = 'deleteBtn';
+      deleteButton.textContent = 'Delete';
+      deleteButton.setAttribute('aria-label', `Delete ${item.title}`);
+      actions.append(editButton, deleteButton);
+      li.append(info, actions);
+      scheduleList.appendChild(li);
+    });
+  }
+
+  function refresh() {
+    generateCalendar();
+    displaySchedule();
+  }
+
   function updateTime() {
-    const now = new Date();
-    currentTimeDiv.textContent = 'Current Time: ' + now.toLocaleString();
+    currentTimeDiv.textContent = new Date().toLocaleString(undefined, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: timeFormatSelect.value === '12' });
   }
 
-  // Jump to today
-  document.getElementById('todayBtn').addEventListener('click', () => {
+  function shiftMonth(offset) {
+    const date = new Date(Number(yearSelect.value), Number(monthSelect.value) + offset, 1);
+    setSelectedMonth(date);
+    generateCalendar();
+  }
+
+  document.getElementById('previousMonth').addEventListener('click', () => shiftMonth(-1));
+  document.getElementById('nextMonth').addEventListener('click', () => shiftMonth(1));
+  document.getElementById('todayDateBtn').addEventListener('click', () => {
     const today = new Date();
-    monthSelect.value = today.getMonth();
-    yearSelect.value = today.getFullYear();
+    document.getElementById('taskDate').value = localDateString(today);
+    setSelectedMonth(today);
     generateCalendar();
   });
-
-  // Initialize
-  populateMonths();
-  populateYears();
-  generateCalendar();
-  updateTime();
-  setInterval(updateTime, 1000);
-
-  // Regenerate calendar on button click
-  document.getElementById('generateBtn').addEventListener('click', generateCalendar);
-
-  // Add new task/event/appointment
-  addTaskForm.addEventListener('submit', e => {
-    e.preventDefault();
-    const title = taskTitleInput.value.trim();
-    const details = taskDetailsInput.value.trim();
-    const date = taskDateInput.value;
-    const time = taskTimeInput.value;
-    if(title && date && time){
-      scheduleItems.push({title, details, date, time});
-      addTaskForm.reset();
-      generateCalendar();
-      displaySchedule();
-    }
+  document.getElementById('todayBtn').addEventListener('click', () => {
+    const today = new Date();
+    setSelectedMonth(today);
+    document.getElementById('taskDate').value = localDateString(today);
+    generateCalendar();
   });
-
-  // Display all schedule items
-  function displaySchedule() {
-    scheduleList.innerHTML = '';
-    scheduleItems
-      .slice()
-      .sort((a,b)=>a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
-      .forEach((item, index) => {
-        const hue = (item.title.charCodeAt(0) * 137) % 360;
-        const color = `hsl(${hue},70%,50%)`;
-        const li = document.createElement('li');
-        li.innerHTML = `
-          <div class="task-info">
-            <span class="circle" style="background-color:${color};"></span>
-            <div>
-              <strong>${item.title}</strong> (${item.date} ${item.time})<br/>
-              ${item.details}
-            </div>
-          </div>
-          <div class="actionBtns">
-            <button data-index="${index}" class="editBtn">Edit</button>
-            <button data-index="${index}" class="deleteBtn">Delete</button>
-          </div>
-        `;
-        scheduleList.appendChild(li);
+  document.getElementById('syncDateBtn').addEventListener('click', () => {
+    const selectedDate = document.getElementById('taskDate').value;
+    if (!selectedDate) {
+      alert('Choose a date first, then sync the calendar to that month.');
+      return;
+    }
+    const date = new Date(`${selectedDate}T00:00:00`);
+    if (Number.isNaN(date.getTime())) {
+      alert('Please choose a valid date.');
+      return;
+    }
+    setSelectedMonth(date);
+    generateCalendar();
+  });
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const data = JSON.stringify(scheduleItems, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `calendar-schedule-${localDateString(new Date())}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  const importFile = document.getElementById('importFile');
+  document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const entries = Array.isArray(parsed) ? parsed : parsed && parsed.scheduleItems;
+      if (!Array.isArray(entries)) throw new Error('Expected a JSON array of schedule items.');
+      const imported = [];
+      const usedIds = new Set();
+      entries.forEach(entry => {
+        if (!entry || typeof entry.title !== 'string' || typeof entry.date !== 'string' || typeof entry.time !== 'string') return;
+        const date = new Date(`${entry.date}T00:00:00`);
+        if (entry.title.trim().length === 0 || entry.title.trim().length > 120 || localDateString(date) !== entry.date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(entry.time)) return;
+        let id = typeof entry.id === 'string' && entry.id ? entry.id : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        while (usedIds.has(id)) id = `${id}-${Math.random().toString(36).slice(2, 7)}`;
+        usedIds.add(id);
+        imported.push({ id, title: entry.title.trim(), details: typeof entry.details === 'string' ? entry.details.slice(0, 1000) : '', date: entry.date, time: entry.time, color: allowedColors.has(entry.color) ? entry.color : '#1769aa' });
       });
-  }
+      if (entries.length && !imported.length) throw new Error('No valid schedule items were found in that file.');
+      if (!confirm(`Replace your current schedule with ${imported.length} imported ${imported.length === 1 ? 'item' : 'items'}?`)) return;
+      scheduleItems = imported;
+      saveSchedule();
+      refresh();
+      alert(`Imported ${imported.length} ${imported.length === 1 ? 'item' : 'items'}.`);
+    } catch (error) {
+      alert(`Import failed: ${error.message || 'The file could not be read.'}`);
+    } finally {
+      importFile.value = '';
+    }
+  });
+  document.getElementById('generateBtn').addEventListener('click', generateCalendar);
+  monthSelect.addEventListener('change', generateCalendar);
+  yearSelect.addEventListener('change', generateCalendar);
+  timeFormatSelect.addEventListener('change', () => {
+    try {
+      localStorage.setItem('calendarTimeFormat', timeFormatSelect.value);
+    } catch (error) {
+      // The selected format still applies for this session.
+    }
+    updateTime();
+    refresh();
+  });
 
-  // Edit or delete schedule items
-  scheduleList.addEventListener('click', e => {
-    const target = e.target;
-    if(target.classList.contains('editBtn')){
-      const index = parseInt(target.dataset.index);
-      openEditDialog(index);
-    } else if(target.classList.contains('deleteBtn')){
-      const index = parseInt(target.dataset.index);
-      scheduleItems.splice(index,1);
-      displaySchedule();
-      generateCalendar();
+  addTaskForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const title = document.getElementById('taskTitle').value.trim();
+    const details = document.getElementById('taskDetails').value.trim();
+    const date = document.getElementById('taskDate').value;
+    const time = document.getElementById('taskTime').value;
+    if (!title || !date || !time) return;
+    scheduleItems.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, title, details, date, time, color: document.getElementById('taskColor').value });
+    saveSchedule();
+    addTaskForm.reset();
+    refresh();
+  });
+
+  scheduleList.addEventListener('click', event => {
+    const button = event.target.closest('button[data-id]');
+    if (!button) return;
+    const item = scheduleItems.find(entry => entry.id === button.dataset.id);
+    if (!item) return;
+    if (button.classList.contains('editBtn')) {
+      currentEditId = item.id;
+      editTitle.value = item.title;
+      editDetails.value = item.details || '';
+      editDate.value = item.date;
+      editTime.value = item.time;
+      editColor.value = allowedColors.has(item.color) ? item.color : '#1769aa';
+      overlay.style.display = 'flex';
+      editTitle.focus();
+    } else if (button.classList.contains('deleteBtn')) {
+      scheduleItems = scheduleItems.filter(entry => entry.id !== item.id);
+      saveSchedule();
+      refresh();
     }
   });
 
-  // Open edit dialog
-  function openEditDialog(index) {
-    currentEditIndex = index;
-    const item = scheduleItems[index];
-    editTitle.value = item.title;
-    editDetails.value = item.details;
-    editDate.value = item.date;
-    editTime.value = item.time;
-    overlay.style.display = 'flex';
-  }
-
-  // Cancel editing
-  document.getElementById('cancelEdit').addEventListener('click', () => {
+  function closeEditDialog() {
     overlay.style.display = 'none';
+    currentEditId = null;
+  }
+  document.getElementById('cancelEdit').addEventListener('click', closeEditDialog);
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) closeEditDialog();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && overlay.style.display === 'flex') closeEditDialog();
+  });
+  editForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const item = scheduleItems.find(entry => entry.id === currentEditId);
+    if (!item) return;
+    item.title = editTitle.value.trim();
+    item.details = editDetails.value.trim();
+    item.date = editDate.value;
+    item.time = editTime.value;
+    item.color = editColor.value;
+    saveSchedule();
+    closeEditDialog();
+    refresh();
   });
 
-  // Save edited item
-  document.getElementById('editForm').addEventListener('submit', e => {
-    e.preventDefault();
-    if(currentEditIndex !== null){
-      scheduleItems[currentEditIndex] = {
-        title: editTitle.value.trim(),
-        details: editDetails.value.trim(),
-        date: editDate.value,
-        time: editTime.value
-      };
-      overlay.style.display = 'none';
-      displaySchedule();
-      generateCalendar();
-    }
-  });
-
-  // Initialize display
-  displaySchedule();
+  populateControls();
+  document.getElementById('taskDate').value = localDateString(new Date());
+  updateTime();
+  setInterval(updateTime, 30000);
+  refresh();
 </script>
 </body>
 </html>

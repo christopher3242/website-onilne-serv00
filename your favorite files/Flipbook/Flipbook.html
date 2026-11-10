@@ -1,96 +1,171 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flipbook with Fixed Exit Button</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <title>Flipbook</title>
   <style>
-    /* Reset default margins and paddings */
     * {
-      margin: 0;
-      padding: 0;
       box-sizing: border-box;
     }
 
-    /* Style for the body */
+    html,
     body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      background: #eef3f8;
+      color: #20242a;
       font-family: Arial, sans-serif;
-      background-color: #f9f9f9;
     }
 
-    /* Header style */
+    header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 68px;
+      padding: 12px 100px;
+    }
+
     h1 {
-      text-align: center;
-      margin: 20px 10px 10px 10px;
+      margin: 0;
       font-size: 24px;
-      color: #333;
+      line-height: 1.2;
+      text-align: center;
     }
 
-    /* Style for the flipbook container */
-    #flipbook-container {
-      width: 100%;
-      max-width: 800px;
-      margin: 0 auto 20px auto;
-      padding: 0 10px;
-    }
-
-    /* Style for the fixed exit button */
     #exitButton {
-      position: fixed; /* Fixed position on the viewport */
-      top: 20px;
-      right: 20px;
-      background-color: rgba(255, 0, 0, 0.8);
-      border: none;
-      color: white;
-      padding: 12px 20px; /* Larger padding for touch devices */
-      cursor: pointer;
-      font-size: 16px;
-      z-index: 1000; /* Stay on top */
-      border-radius: 4px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-      transition: background-color 0.3s, transform 0.2s;
+      position: absolute;
+      top: 50%;
+      right: max(16px, env(safe-area-inset-right));
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 8px;
+      background: #c93232;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 18%);
+      transition: background-color 0.2s, box-shadow 0.2s;
     }
 
-    /* Hover and active states for PC */
     #exitButton:hover {
-      background-color: rgba(255, 0, 0, 1);
-      transform: scale(1.05);
+      background: #a92323;
+      box-shadow: 0 3px 9px rgb(0 0 0 / 22%);
     }
 
-    /* Responsive adjustments for smaller screens */
-    @media (max-width: 500px) {
-      #exitButton {
-        padding: 10px 15px;
-        font-size: 14px;
+    #exitButton:focus-visible {
+      outline: 3px solid #20242a;
+      outline-offset: 3px;
+    }
+
+    #flipbook-container {
+      width: min(100% - 32px, 1100px);
+      height: calc(100vh - 88px);
+      height: calc(100svh - 88px);
+      min-height: 400px;
+      margin: 0 auto 16px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 4px 18px rgb(20 32 50 / 12%);
+    }
+
+    #flipbook-container iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        min-height: 60px;
+        padding: 10px 90px;
       }
 
       h1 {
         font-size: 20px;
-        margin: 15px 10px 10px 10px;
+      }
+
+      #exitButton {
+        right: max(12px, env(safe-area-inset-right));
+        min-height: 42px;
+        padding: 0 14px;
+        font-size: 14px;
+      }
+
+      #flipbook-container {
+        width: calc(100% - 16px);
+        height: calc(100vh - 72px);
+        height: calc(100svh - 72px);
+        min-height: 320px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+      }
+    }
+
+    @media (max-width: 600px) and (orientation: landscape) {
+      header {
+        min-height: 48px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+
+      h1 {
+        font-size: 18px;
+      }
+
+      #flipbook-container {
+        height: calc(100vh - 56px);
+        height: calc(100svh - 56px);
+        min-height: 240px;
+      }
+    }
+
+    @supports (height: 100dvh) {
+      #flipbook-container {
+        height: calc(100dvh - 88px);
+      }
+
+      @media (max-width: 600px) {
+        #flipbook-container {
+          height: calc(100dvh - 72px);
+        }
+      }
+
+      @media (max-width: 600px) and (orientation: landscape) {
+        #flipbook-container {
+          height: calc(100dvh - 56px);
+        }
       }
     }
   </style>
 </head>
 <body>
+  <header>
+    <h1>Flipbook</h1>
+    <a id="exitButton" href="../../your%20favorite.html">Exit</a>
+  </header>
 
-  <!-- Header Title -->
-  <h1>Flipbook</h1>
-
-  <!-- Fixed Exit Button wrapped in a link -->
-  <a href="../../your%20favorite.html">
-    <button id="exitButton">Exit</button>
-  </a>
-
-  <!-- Flipbook Embed -->
-  <div id="flipbook-container">
+  <main id="flipbook-container">
     <iframe
       src="https://heyzine.com/flip-book/2f66187bcf.html"
-      style="border:none;"
-      width="100%"
-      height="600"
+      title="Flipbook"
+      allowfullscreen
     ></iframe>
-  </div>
-
+  </main>
 </body>
 </html>

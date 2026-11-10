@@ -61,11 +61,60 @@
     font-weight: bold;
   }
 
-  /* Playlist containers */
+  /* Playlist navigation and containers */
+  .playlist-navigation {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .playlist-navigation button {
+    min-width: 54px;
+    min-height: 48px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #fff;
+    color: #375f9c;
+    font-size: 1.8em;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transition: background-color 0.2s, transform 0.2s;
+    touch-action: manipulation;
+  }
+
+  .playlist-navigation button:hover,
+  .playlist-navigation button:focus-visible {
+    background: #e7eef9;
+    transform: scale(1.05);
+  }
+
+  .playlist-navigation button:focus-visible {
+    outline: 3px solid #172f55;
+    outline-offset: 3px;
+  }
+
+  .playlist-status {
+    font-size: 1em;
+    font-weight: bold;
+    text-align: center;
+  }
+
   .playlist {
+    display: none;
     width: 100%;
     max-width: 800px;
     margin-bottom: 40px;
+  }
+
+  .playlist.active {
+    display: block;
   }
 
   /* Embed styling */
@@ -114,6 +163,15 @@
       margin-top: 60px;
       margin-bottom: 20px;
     }
+    .playlist-navigation {
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .playlist-navigation button {
+      min-width: 58px;
+      min-height: 54px;
+      font-size: 2em;
+    }
     iframe {
       height: 350px;
     }
@@ -129,8 +187,14 @@
 
 <h1>SoundCloud Playlists</h1>
 
+<div class="playlist-navigation" aria-label="Playlist navigation">
+  <button type="button" id="previous-playlist" aria-label="Previous playlist">‹</button>
+  <span class="playlist-status" id="playlist-status" aria-live="polite">Playlist 1 of 3</span>
+  <button type="button" id="next-playlist" aria-label="Next playlist">›</button>
+</div>
+
 <!-- Playlist 1 -->
-<div class="playlist" role="region" aria-labelledby="playlist1-label">
+<div class="playlist active" role="region" aria-labelledby="playlist1-label">
   <iframe
     src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A2048561826&color=%2369a0f2&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
     allow="autoplay"></iframe>
@@ -141,7 +205,7 @@
 </div>
 
 <!-- Playlist 2 -->
-<div class="playlist" role="region" aria-labelledby="playlist2-label">
+<div class="playlist" role="region" aria-labelledby="playlist2-label" aria-hidden="true">
   <iframe
     src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A1728792786&color=%23118245&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
     allow="autoplay"></iframe>
@@ -152,7 +216,7 @@
 </div>
 
 <!-- Playlist 3 -->
-<div class="playlist" role="region" aria-labelledby="playlist3-label">
+<div class="playlist" role="region" aria-labelledby="playlist3-label" aria-hidden="true">
   <iframe
     src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A1829893449&color=%23232896&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
     allow="autoplay"></iframe>
@@ -161,6 +225,29 @@
     <a href="https://soundcloud.com/christopher-2138471/sets/christopher-radio" target="_blank" title="Christopher Radio">Christopher Radio</a>
   </div>
 </div>
+
+<script>
+  const playlists = Array.from(document.querySelectorAll('.playlist'));
+  const playlistStatus = document.getElementById('playlist-status');
+  let currentPlaylist = 0;
+
+  function showPlaylist(index) {
+    currentPlaylist = (index + playlists.length) % playlists.length;
+    playlists.forEach((playlist, playlistIndex) => {
+      const isActive = playlistIndex === currentPlaylist;
+      playlist.classList.toggle('active', isActive);
+      playlist.setAttribute('aria-hidden', String(!isActive));
+    });
+    playlistStatus.textContent = `Playlist ${currentPlaylist + 1} of ${playlists.length}`;
+  }
+
+  document.getElementById('previous-playlist').addEventListener('click', () => {
+    showPlaylist(currentPlaylist - 1);
+  });
+  document.getElementById('next-playlist').addEventListener('click', () => {
+    showPlaylist(currentPlaylist + 1);
+  });
+</script>
 
 </body>
 </html>
