@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Poolside Polo</title>
+  <style>
+    :root{color-scheme:dark;--bg:#061722;--panel:#102b39;--line:#285061;--text:#edfaff;--muted:#a4c4cf;--accent:#4ee3c1}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#174452,var(--bg) 55%);color:var(--text);font:15px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button,select,input{accent-color:var(--accent)}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ffe18a;outline-offset:3px}
+    .wrap{max-width:1180px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--accent);color:#073329;font-size:24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,4vw,34px);line-height:1.1;letter-spacing:-.04em}.sub{color:var(--muted);font-size:13px}.exit{color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}.panel{background:rgba(13,39,52,.94);border:1px solid var(--line);border-radius:16px;overflow:hidden}.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:14px 18px;text-align:center}.team{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.score{font-size:28px;font-weight:900;letter-spacing:.08em;line-height:1}.period{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:5px}.game-wrap{position:relative;background:#087d9f;touch-action:none}canvas{display:block;width:100%;height:auto;aspect-ratio:900/500}.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(3,22,32,.75);padding:20px}.overlay[hidden]{display:none}.overlay h2{font-size:clamp(24px,5vw,42px);letter-spacing:-.04em}.overlay p{color:#c7e7ec;max-width:380px;margin:8px 0 18px}.primary{background:var(--accent);color:#06362e;border:0;font-weight:800;padding:11px 20px;border-radius:10px}.game-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 16px;color:var(--muted);font-size:12px}.game-foot button,.small-btn{border:1px solid var(--line);background:#173c4c;color:var(--text);border-radius:8px;padding:6px 10px}.settings{padding:18px;display:grid;gap:16px;align-content:start}.settings h2{font-size:18px}.settings h3{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}.group{border-top:1px solid var(--line);padding-top:14px}.field{display:grid;gap:5px;margin-top:9px}.field label,.row label{font-size:13px;color:#c6dce3}.field input[type=text],select{width:100%;background:#09212d;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px}.team-field{display:grid;grid-template-columns:1fr 38px;gap:8px}.team-field input[type=color]{width:38px;height:38px;padding:2px;background:#09212d;border:1px solid var(--line);border-radius:8px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.volume{width:100%}.hint{color:var(--muted);font-size:12px}.controls{display:none;grid-template-columns:1fr 1fr;gap:10px;padding:12px}#p2controls[hidden]{display:none}.control-side{display:flex;align-items:center;justify-content:space-between;gap:5px}.dpad{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,38px);gap:4px}.touch{background:#214f60;border:1px solid #4a7d8c;color:white;border-radius:9px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}.touch:active,.touch.active{background:#3e8790}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}.shoot{height:50px;min-width:56px;background:#a65d35}.side-label{font-size:11px;color:var(--muted);margin-bottom:4px}.info{margin-top:16px;padding:18px}.info h2{font-size:18px;margin-bottom:5px}.info p{color:var(--muted);font-size:13px}details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:13px}.info ul{color:var(--muted);font-size:13px;padding-left:20px}
+    .power-wrap{padding:0 16px 12px}.power-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:4px}.power-bar{display:block;width:100%;height:12px;accent-color:var(--accent)}.actions{display:grid;gap:4px}.sprint{height:32px;min-width:56px;font-size:11px}@media(pointer:coarse){.controls{display:grid}}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.settings{grid-template-columns:repeat(2,minmax(0,1fr))}.settings h2{grid-column:1/-1}.controls{display:grid}}@media(max-width:500px){.wrap{padding:12px}.settings{grid-template-columns:1fr}.settings h2{grid-column:auto}.scoreboard{padding:10px}.score{font-size:23px}.controls{gap:4px;padding:8px}.dpad{grid-template-columns:repeat(3,32px);grid-template-rows:repeat(2,32px)}.shoot{min-width:48px;height:44px;font-size:12px}.game-foot{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="brand"><div class="logo" aria-hidden="true">◉</div><div><h1>Poolside Polo</h1><div class="sub">A little water polo, a lot of action.</div></div></div><a class="exit" id="exitBtn" href="../games.html">Exit</a></header>
+  <main class="layout">
+    <section class="panel" aria-label="Water polo game">
+      <div class="scoreboard"><div class="team" id="name1">Blue Waves</div><div><div class="score"><span id="score1">0</span> : <span id="score2">0</span></div><div class="period" id="clock">Quarter 1 · 45s</div></div><div class="team" id="name2">Coral Sharks</div></div>
+      <div class="game-wrap"><canvas id="pool" width="900" height="500" aria-label="Water polo pool"></canvas><div class="overlay" id="overlay"><h2 id="overlayTitle">Ready to dive in?</h2><p id="overlayText">Set up your teams, then take to the pool. Score more goals to win!</p><button class="primary" id="start">Start match</button></div></div>
+      <div class="game-foot"><span id="status" aria-live="polite">First to the ball takes possession.</span><button id="pause" type="button">Pause</button></div>
+      <div class="power-wrap"><div class="power-label"><span id="powerLabel">Shot power · 0–2000 · hold shoot, release to throw</span><span id="powerValue">0</span></div><progress class="power-bar" id="power" max="2000" value="0" aria-label="Shot power, 0 to 2000">0</progress></div>
+      <div class="controls" aria-label="Touch controls">
+        <div><div class="side-label">PLAYER 1</div><div class="control-side"><div class="dpad"><button class="touch up" data-key="w" aria-label="Player 1 up">▲</button><button class="touch left" data-key="a" aria-label="Player 1 left">◀</button><button class="touch down" data-key="s" aria-label="Player 1 down">▼</button><button class="touch right" data-key="d" aria-label="Player 1 right">▶</button></div><div class="actions"><button class="touch shoot" data-key="f">SHOOT</button><button class="touch sprint" data-key="sprint1">SPRINT</button></div></div></div>
+        <div id="p2controls" hidden><div class="side-label">PLAYER 2 · ARROWS + L</div><div class="control-side"><div class="dpad"><button class="touch up" data-key="arrowup" aria-label="Player 2 up">▲</button><button class="touch left" data-key="arrowleft" aria-label="Player 2 left">◀</button><button class="touch down" data-key="arrowdown" aria-label="Player 2 down">▼</button><button class="touch right" data-key="arrowright" aria-label="Player 2 right">▶</button></div><div class="actions"><button class="touch shoot" data-key="l">SHOOT</button><button class="touch sprint" data-key="sprint2">SPRINT</button></div></div></div>
+      </div>
+    </section>
+    <aside class="panel settings"><h2>Match setup</h2>
+      <div class="group"><h3>Game mode</h3><div class="field"><label for="mode">Opponent / players</label><select id="mode"><option value="roster">4 players in water · 14-player roster (AI)</option><option value="two">Two players (same device)</option></select></div><div class="field"><label for="difficulty">AI difficulty (1–10)</label><select id="difficulty"><option value="1">1 · Beginner</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5 · Normal</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10 · Expert</option></select></div><p class="hint">Changes apply when you start a new match.</p></div>
+      <div class="group"><h3>Team maker</h3><div class="field"><label for="team1">Player 1 team</label><div class="team-field"><input id="team1" type="text" value="Blue Waves" maxlength="18"><input id="color1" type="color" value="#4cbaff" aria-label="Player 1 team color"></div></div><div class="field"><label for="team2">Player 2 / AI team</label><div class="team-field"><input id="team2" type="text" value="Coral Sharks" maxlength="18"><input id="color2" type="color" value="#ff8c6b" aria-label="Player 2 team color"></div></div><p class="hint">Customize names and cap colors before starting.</p></div>
+      <div class="group"><h3>Audio &amp; feedback</h3><div class="row"><label for="volume">Volume</label><output id="volumeValue">60%</output></div><input class="volume" id="volume" type="range" min="0" max="100" value="60"><div class="row"><label for="vibration">Vibration (if supported)</label><input type="checkbox" id="vibration" checked></div></div>
+      <div class="group"><h3>Controls</h3><p class="hint">Control your team captain; your other two field players move with AI.<br><strong>Player 1:</strong> WASD to swim, hold F to charge and release to shoot.<br><strong>Player 2:</strong> Arrow keys to swim, hold L to charge and release to shoot.<br>Hold Shift to sprint (both players). On touchscreens, hold SPRINT to swim faster and hold and release SHOOT.</p><button class="small-btn" id="restart" type="button">New match</button></div>
+    </aside>
+  </main>
+  <section class="panel info"><h2>Welcome to the pool</h2><p>Water polo combines swimming, teamwork and quick shooting. Each team has four players in the water: three field players and one goalkeeper. Teams typically carry up to 13 or 14 players total to allow for substitutes. Control your captain while teammates support the play.</p><details><summary>How to play</summary><ul><li>Four 45-second quarters. The team with the most goals wins.</li><li>Touch a loose ball to pick it up. Swim into an opponent carrying the ball to steal it.</li><li>Hold shoot to charge the power bar, then release to throw. Hold a direction to aim, or shoot toward the opposing goal by default.</li><li>Each team has an automatic goalkeeper. This is an arcade game, not a full simulation of official water polo rules.</li></ul></details><details><summary>Real water polo basics</summary><ul><li>Real water polo teams have seven players in the water at a time: six field players and one goalkeeper. Rosters typically include up to 13 or 14 players total, allowing for substitutes. Players tread water and cannot touch the bottom.</li><li>Regulation matches typically have four eight-minute quarters and start with a swim-off. A new possession is typically limited by a 28-second shot clock, with shorter resets in some situations.</li><li>Ordinary fouls generally lead to a free throw; major fouls can lead to a temporary exclusion, and certain fouls preventing a likely goal can result in a penalty shot.</li><li>This arcade match uses four players per team in the water: three field players and one goalkeeper. One field player is controlled directly and the other two are guided by AI. It uses 45-second quarters; shot clocks, passes, fouls and penalties are not simulated.</li></ul><details><summary>Example 14-player roster</summary><p>Four players are in the water; the remaining ten are substitutes. Positions can vary by team.</p><ol><li>Goalkeeper</li><li>Center forward</li><li>Left driver</li><li>Right driver</li><li>Substitute 1</li><li>Substitute 2</li><li>Substitute 3</li><li>Substitute 4</li><li>Substitute 5</li><li>Substitute 6</li><li>Substitute 7</li><li>Substitute 8</li><li>Substitute 9</li><li>Substitute 10</li></ol></details></details></section>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), canvas = $('pool'), ctx = canvas.getContext('2d');
+  const keys = Object.create(null), validKeys = new Set(['w','a','s','d','f','arrowup','arrowdown','arrowleft','arrowright','l','shift','sprint1','sprint2']);
+  let game = null, last = 0, audio = null, messageTime = 0;
+  const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+  const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+  const teamName = (id, fallback) => $(id).value.trim() || fallback;
+  function sound(freq, duration = .12, type = 'sine') {
+    const volume = +$('volume').value / 100;
+    if (!volume) return;
+    try {
+      audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      const osc = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
+      osc.type = type; osc.frequency.value = freq; gain.gain.setValueAtTime(volume * .12, now); gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+      osc.connect(gain); gain.connect(audio.destination); osc.start(now); osc.stop(now + duration);
+    } catch (_) { /* Sound is optional. */ }
+  }
+  function buzz(pattern) { if ($('vibration').checked && navigator.vibrate) navigator.vibrate(pattern); }
+  function status(text, seconds = 2) { $('status').textContent = text; messageTime = seconds; }
+  function resetPositions() {
+    const lanes = [150,250,350];
+    game.players = [];
+    for (let team=0; team<2; team++) {
+      for (let slot=0; slot<3; slot++) {
+        game.players.push({x:team===0?220+(slot%2)*65:680-(slot%2)*65,y:lanes[slot],team,slot,steal:0,charge:0,charging:false});
+      }
+    }
+    game.ball = {x:450,y:250,vx:0,vy:0,owner:null,carrier:null,pickup:0};
+    game.goalies = [{x:70,y:250},{x:830,y:250}];
+  }
+  function updateScore() {
+    $('name1').textContent = game.names[0]; $('name2').textContent = game.names[1];
+    $('name1').style.color = game.colors[0]; $('name2').style.color = game.colors[1];
+    $('score1').textContent = game.scores[0]; $('score2').textContent = game.scores[1];
+    $('clock').textContent = `Quarter ${game.quarter} · ${Math.ceil(game.time)}s`;
+  }
+  function newMatch() {
+    for (const key of validKeys) keys[key] = false;
+    document.querySelectorAll('.touch.active').forEach(button => button.classList.remove('active'));
+    game = {names:[teamName('team1','Blue Waves'),teamName('team2','Coral Sharks')], colors:[$('color1').value,$('color2').value], mode:$('mode').value, difficulty:$('difficulty').value, scores:[0,0], quarter:1, time:45, running:true, finished:false};
+    resetPositions(); updateScore(); $('overlay').hidden = true; $('pause').textContent = 'Pause';
+    $('p2controls').hidden = game.mode !== 'two';
+    status('Swim to the ball!', 3); sound(440); last = 0;
+  }
+  function finish() {
+    game.running = false; game.finished = true;
+    const [a,b] = game.scores;
+    $('overlayTitle').textContent = a === b ? 'It’s a draw!' : `${game.names[a > b ? 0 : 1]} win!`;
+    $('overlayText').textContent = `Final score: ${a}–${b}. Great game!`;
+    $('start').textContent = 'Play again'; $('overlay').hidden = false; status('Match finished.', 999); sound(660,.35); buzz([100,60,100]);
+  }
+  function shoot(p, dx, dy, power = .6) {
+    const ball = game.ball;
+    if (ball.owner !== p.team) return;
+    if (!dx && !dy) dx = p.team === 0 ? 1 : -1;
+    const len = Math.hypot(dx,dy); dx /= len; dy /= len;
+    const speed = 270 + 330 * power;
+    ball.owner = null; ball.carrier = null; ball.x = p.x + dx*24; ball.y = p.y + dy*24; ball.vx = dx*speed; ball.vy = dy*speed; ball.pickup = .38;
+    sound(520,.08,'triangle');
+  }
+  function update(dt) {
+    if (!game || !game.running) return;
+    game.time -= dt;
+    if (game.time <= 0) {
+      if (game.quarter === 4) { game.time = 0; updateScore(); finish(); return; }
+      game.quarter++; game.time = 45; resetPositions(); status(`Quarter ${game.quarter} begins!`,3); sound(700,.2);
+    }
+    if (messageTime > 0) { messageTime -= dt; if (messageTime <= 0) $('status').textContent = 'Swim, steal and shoot!'; }
+    const ball = game.ball;
+    ball.pickup = Math.max(0,ball.pickup-dt);
+    game.players.forEach((p,i) => {
+      p.steal = Math.max(0,p.steal-dt);
+      let dx = 0, dy = 0;
+      const human = p.slot === 0 && (p.team === 0 || game.mode === 'two');
+      if (human) {
+        const k = p.team === 0 ? ['w','s','a','d','f'] : ['arrowup','arrowdown','arrowleft','arrowright','l'];
+        dx = (keys[k[3]]?1:0)-(keys[k[2]]?1:0); dy = (keys[k[1]]?1:0)-(keys[k[0]]?1:0);
+        if (ball.carrier !== i) { p.charging = false; p.charge = 0; }
+        else if (keys[k[4]]) { p.charging = true; p.charge = Math.min(1,p.charge + dt / 1.5); }
+        else if (p.charging) { shoot(p,dx,dy,p.charge); p.charging = false; p.charge = 0; }
+      } else {
+        const level = Number(game.difficulty), dir = p.team === 0 ? 1 : -1;
+        let target;
+        if (ball.owner === p.team && ball.carrier === i) {
+          const goalie = game.goalies[1-p.team];
+          const aimY = goalie.y < 250 ? 292 : 208;
+          target = {x:p.team===0?640:260,y:aimY};
+          if ((p.team===0?p.x>535:p.x<365) && Math.abs(p.y-aimY)<110) {
+            shoot(p,dir,(aimY-p.y)/Math.max(55,Math.abs(p.x-(p.team===0?865:35))),.45+level*.05);
+          }
+        } else if (ball.owner !== null && ball.owner !== p.team) {
+          const carrier = game.players[ball.carrier];
+          const nearest = game.players.filter(q=>q.team===p.team).sort((a,b)=>distance(a,carrier)-distance(b,carrier))[0];
+          if (nearest === p) target = {x:carrier.x-dir*22,y:carrier.y};
+          else target = {x:450+dir*(p.slot===1?90:190),y:[150,250,350][p.slot]};
+        } else if (ball.owner === p.team) {
+          target = {x:450+dir*(p.slot===1?90:190),y:[150,250,350][p.slot]};
+        } else {
+          const closest = game.players.filter(q=>q.team===p.team).sort((a,b)=>distance(a,ball)-distance(b,ball))[0];
+          target = closest===p
+            ? {x:clamp(ball.x+ball.vx*(.12+level*.025),48,852),y:clamp(ball.y+ball.vy*(.12+level*.025),28,472)}
+            : {x:450+dir*(p.slot===1?90:190),y:[150,250,350][p.slot]};
+        }
+        dx=target.x-p.x; dy=target.y-p.y;
+      }
+      const len = Math.hypot(dx,dy);
+      if (len > 1) { dx /= len; dy /= len; }
+      const isHuman = human;
+      const sprinting = isHuman && (keys.shift || keys[p.team === 0 ? 'sprint1' : 'sprint2']);
+      const level = Number(game.difficulty);
+      const speed = isHuman ? (sprinting?235:165) : 95+level*9;
+      p.x = clamp(p.x + dx*speed*dt,48,852); p.y = clamp(p.y + dy*speed*dt,28,472);
+    });
+    if (ball.carrier !== null) {
+      const carrier = game.players[ball.carrier];
+      const attacker = game.players.filter(p=>p.team!==carrier.team).sort((a,b)=>distance(a,carrier)-distance(b,carrier))[0];
+      if (attacker && distance(attacker,carrier)<31 && attacker.steal<=0 && carrier.steal<=0) {
+        ball.owner=attacker.team; ball.carrier=attacker.team*3+attacker.slot; attacker.steal=.8;
+        status(`${game.names[attacker.team]} steal the ball!`); sound(260,.1); buzz(30);
+      }
+    }
+    if (ball.carrier !== null) {
+      const p = game.players[ball.carrier]; ball.x = p.x + (p.team === 0 ? 19 : -19); ball.y = p.y;
+    } else {
+      ball.x += ball.vx*dt; ball.y += ball.vy*dt;
+      const drag = Math.pow(.38,dt); ball.vx *= drag; ball.vy *= drag;
+      if (ball.y < 17 || ball.y > 483) { ball.y = clamp(ball.y,17,483); ball.vy *= -.7; }
+      if (ball.x < 35 || ball.x > 865) {
+        if (ball.y > 185 && ball.y < 315) {
+          const scorer = ball.x < 35 ? 1 : 0; game.scores[scorer]++; updateScore();
+          status(`Goal for ${game.names[scorer]}!`,3); sound(740,.25,'triangle'); buzz([80,50,80]); resetPositions(); return;
+        }
+        ball.x = clamp(ball.x,35,865); ball.vx *= -.7;
+      }
+      if (ball.pickup <= 0) for (let i=0;i<game.players.length;i++) if (distance(game.players[i],ball) < 26) { ball.carrier=i; ball.owner=game.players[i].team; sound(330,.06); break; }
+    }
+    game.goalies.forEach((g,i) => {
+      const targetY = clamp(ball.y,195,305); g.y += clamp(targetY-g.y,-110*dt,110*dt);
+      if (ball.owner === null && distance(g,ball) < 24 && Math.abs(ball.vx) > 10) {
+        ball.vx = (i === 0 ? 1 : -1)*230; ball.vy = (ball.y-g.y)*7; ball.pickup = .3; sound(190,.12); status('Saved by the goalkeeper!');
+      }
+    });
+    updateScore();
+  }
+  function draw() {
+    ctx.clearRect(0,0,900,500); ctx.fillStyle = '#098aab'; ctx.fillRect(0,0,900,500);
+    ctx.strokeStyle = 'rgba(255,255,255,.09)'; ctx.lineWidth = 2;
+    for (let y=35;y<500;y+=55) { ctx.beginPath(); for(let x=0;x<=900;x+=15) ctx.lineTo(x,y+Math.sin(x/35+y)*4); ctx.stroke(); }
+    ctx.strokeStyle='rgba(255,255,255,.45)'; ctx.lineWidth=2; ctx.strokeRect(35,16,830,468);
+    ctx.setLineDash([8,8]); ctx.beginPath(); ctx.moveTo(450,16); ctx.lineTo(450,484); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle='#fff'; ctx.lineWidth=6; ctx.strokeRect(18,185,17,130); ctx.strokeRect(865,185,17,130);
+    if (!game) return;
+    game.goalies.forEach((g,i) => { ctx.beginPath();ctx.arc(g.x,g.y,17,0,Math.PI*2);ctx.fillStyle='#f2f6f4';ctx.fill();ctx.strokeStyle=game.colors[i];ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='#15333b';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('GK',g.x,g.y+4); });
+    game.players.forEach(p => { ctx.beginPath();ctx.arc(p.x,p.y,20,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fill();ctx.beginPath();ctx.arc(p.x,p.y,16,0,Math.PI*2);ctx.fillStyle=game.colors[p.team];ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#09232e';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(p.slot===0 && (p.team===0 || game.mode==='two')?`P${p.team+1}`:`${p.team===0?'B':'C'}${p.slot+1}`,p.x,p.y+4); });
+    const b=game.ball;ctx.beginPath();ctx.arc(b.x,b.y,10,0,Math.PI*2);ctx.fillStyle='#ffe066';ctx.fill();ctx.strokeStyle='#a96c12';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(b.x-7,b.y);ctx.lineTo(b.x+7,b.y);ctx.stroke();
+  }
+  function updatePower() {
+    const carrier = game && game.running ? game.ball.carrier : null;
+    const player = carrier !== null && game.players[carrier].slot===0 && (game.players[carrier].team===0 || game.mode==='two') ? game.players[carrier] : null;
+    const owner = player ? player.team : null;
+    const power = player && player.charging ? Math.round(player.charge * 2000) : 0;
+    $('power').value = power; $('powerValue').textContent = power.toString();
+    $('powerLabel').textContent = player ? `${game.names[owner]} · hold shoot, release to throw` : 'Shot power · hold shoot, release to throw';
+  }
+  function frame(now) { const dt = last ? Math.min((now-last)/1000,.05) : 0; last=now; update(dt); draw(); updatePower(); requestAnimationFrame(frame); }
+  function togglePause() {
+    if (!game || game.finished) return;
+    game.running = !game.running;
+    if (!game.running) {
+      for (const k of validKeys) keys[k] = false;
+      game.players.forEach(p => { p.charging = false; p.charge = 0; });
+      document.querySelectorAll('.touch.active').forEach(button => button.classList.remove('active'));
+    }
+    $('pause').textContent = game.running ? 'Pause' : 'Resume'; status(game.running ? 'Match resumed.' : 'Paused.',game.running ? 2 : 999);
+  }
+  $('start').addEventListener('click',newMatch); $('restart').addEventListener('click',newMatch); $('pause').addEventListener('click',togglePause);
+  $('volume').addEventListener('input',() => $('volumeValue').textContent = `${$('volume').value}%`);
+  $('mode').addEventListener('change',() => {
+    $('difficulty').disabled = $('mode').value === 'two';
+    const activeMode = game && !game.finished ? game.mode : $('mode').value;
+    $('p2controls').hidden = activeMode !== 'two';
+  });
+  $('difficulty').disabled = $('mode').value === 'two';
+  $('p2controls').hidden = $('mode').value !== 'two';
+  window.addEventListener('keydown',e => { const k=e.key.toLowerCase(); if (!validKeys.has(k) || /input|select|textarea/i.test(document.activeElement.tagName)) return; e.preventDefault(); if (game && game.running && !e.repeat) keys[k]=true; });
+  window.addEventListener('keyup',e => { const k=e.key.toLowerCase(); if (validKeys.has(k)) keys[k]=false; });
+  window.addEventListener('blur',() => { for (const k of validKeys) keys[k]=false; if (game && game.running) togglePause(); });
+  document.querySelectorAll('[data-key]').forEach(button => {
+    const release = e => {
+      const key = button.dataset.key;
+      if (e.type !== 'pointerup' && button.classList.contains('active') && game && (key === 'f' || key === 'l')) {
+        const player = game.players[key === 'f' ? 0 : 3];
+        player.charging = false; player.charge = 0;
+      }
+      keys[key]=false; button.classList.remove('active');
+      if (e.type === 'pointerup' && button.hasPointerCapture(e.pointerId)) button.releasePointerCapture(e.pointerId);
+    };
+    button.addEventListener('pointerdown',e => { e.preventDefault(); if (!game || !game.running) return; button.setPointerCapture(e.pointerId); keys[button.dataset.key]=true; button.classList.add('active'); });
+    button.addEventListener('pointerup',release); button.addEventListener('pointercancel',release); button.addEventListener('lostpointercapture',release);
+  });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

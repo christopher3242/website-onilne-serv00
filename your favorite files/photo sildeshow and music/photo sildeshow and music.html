@@ -128,6 +128,21 @@
     .theme-sunset { --page:#351b25; --panel:#512b36; --panel-strong:#6b3942; --accent:#fb7185; --accent-hover:#fdba74; }
     .theme-mint { --page:#102c2a; --panel:#1b433e; --panel-strong:#245b52; --accent:#5eead4; --accent-hover:#a7f3d0; }
     .theme-slate { --page:#1e293b; --panel:#334155; --panel-strong:#475569; --accent:#cbd5e1; --accent-hover:#f1f5f9; }
+    .theme-aqua { --page:#082f49; --panel:#0c4a6e; --panel-strong:#075985; --accent:#67e8f9; --accent-hover:#a5f3fc; }
+    .theme-rose { --page:#3f101d; --panel:#581c2d; --panel-strong:#75253c; --accent:#fb7185; --accent-hover:#fda4af; }
+    .theme-forest { --page:#142719; --panel:#1e3a27; --panel-strong:#2b5035; --accent:#a3e635; --accent-hover:#bef264; }
+    .theme-coral { --page:#3d211d; --panel:#59302a; --panel-strong:#754038; --accent:#fb8b72; --accent-hover:#ffb199; }
+    .theme-lavender { --page:#28213d; --panel:#3b3158; --panel-strong:#4e4073; --accent:#d8b4fe; --accent-hover:#e9d5ff; }
+    .theme-gold { --page:#30250d; --panel:#493813; --panel-strong:#624b19; --accent:#fbbf24; --accent-hover:#fde68a; }
+    .theme-ocean { --page:#082f3d; --panel:#10485a; --panel-strong:#176078; --accent:#22d3ee; --accent-hover:#a5f3fc; }
+    .theme-crimson { --page:#350f1c; --panel:#501729; --panel-strong:#6b2035; --accent:#f43f5e; --accent-hover:#fda4af; }
+    .theme-emerald { --page:#052e2b; --panel:#064e3b; --panel-strong:#087052; --accent:#34d399; --accent-hover:#a7f3d0; }
+    .theme-coffee { --page:#2b211b; --panel:#403128; --panel-strong:#594337; --accent:#d6a77a; --accent-hover:#e8c6a4; }
+    .theme-sky { --page:#10283f; --panel:#193c5a; --panel-strong:#245579; --accent:#7dd3fc; --accent-hover:#bae6fd; }
+    .theme-grape { --page:#2a1638; --panel:#402254; --panel-strong:#58306f; --accent:#e879f9; --accent-hover:#f5d0fe; }
+    .theme-charcoal { --page:#18181b; --panel:#27272a; --panel-strong:#3f3f46; --accent:#d4d4d8; --accent-hover:#fafafa; }
+    .theme-copper { --page:#351d16; --panel:#512e21; --panel-strong:#6b3d2b; --accent:#fb923c; --accent-hover:#fed7aa; }
+    .theme-ice { --page:#142638; --panel:#203a50; --panel-strong:#2c506b; --accent:#bae6fd; --accent-hover:#e0f2fe; }
     .effect-fade { animation: fade .4s ease; }
     .effect-zoom { animation: zoom .4s ease; }
     .effect-flip { animation: flip .5s ease; }
@@ -225,7 +240,12 @@
           <option value="pink">Pink</option><option value="green">Green</option><option value="purple">Purple</option>
           <option value="orange">Orange</option><option value="teal">Teal</option><option value="red">Red</option>
           <option value="yellow">Yellow</option><option value="indigo">Indigo</option><option value="sunset">Sunset</option>
-          <option value="mint">Mint</option><option value="slate">Slate</option>
+          <option value="mint">Mint</option><option value="slate">Slate</option><option value="aqua">Aqua</option>
+          <option value="rose">Rose</option><option value="forest">Forest</option><option value="coral">Coral</option>
+          <option value="lavender">Lavender</option><option value="gold">Gold</option><option value="ocean">Ocean</option>
+          <option value="crimson">Crimson</option><option value="emerald">Emerald</option><option value="coffee">Coffee</option>
+          <option value="sky">Sky</option><option value="grape">Grape</option><option value="charcoal">Charcoal</option>
+          <option value="copper">Copper</option><option value="ice">Ice</option>
         </select>
       </div>
     </section>
@@ -258,10 +278,11 @@
       <button class="button" id="playPause" type="button" aria-pressed="false" disabled>▶ Start slideshow</button>
       <form class="search-form" id="searchForm">
         <label for="slideNumber">Go to image</label>
-        <input id="slideNumber" type="number" min="1" max="5000" value="1" inputmode="numeric" aria-label="Image number" />
+        <input id="slideNumber" type="number" min="1" max="120000" value="1" inputmode="numeric" aria-label="Image number" />
         <button class="button secondary" type="submit">Go</button>
       </form>
-      <a class="button secondary" href="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Photo%20Slideshow%20with%20Music/dirty4.mp3" download>Download MP3</a>
+      <a class="button secondary" id="downloadImage" href="#" download hidden>Download image</a>
+      <a class="button secondary" href="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Photo%20Slideshow%20with%20Music/Dirty5.mp3" download>Download MP3</a>
       <a class="button secondary" href="../../your%20favorite.html">Exit</a>
     </nav>
 
@@ -272,7 +293,7 @@
       <output id="volumeValue" for="volume">70%</output>
     </section>
     <audio id="audio" controls loop preload="none">
-      <source src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Photo%20Slideshow%20with%20Music/dirty4.mp3" type="audio/mpeg" />
+      <source src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Photo%20Slideshow%20with%20Music/Dirty5.mp3" type="audio/mpeg" />
       Your browser does not support the audio element.
     </audio>
     <p class="hint">Tip: use ← and → when the slideshow is focused. On Android, swipe across the photo. Choose photos to load images from your device.</p>
@@ -281,7 +302,7 @@
   <script>
     (() => {
       'use strict';
-      const TOTAL_IMAGES = 5000;
+      const TOTAL_IMAGES = 120000;
       const $ = id => document.getElementById(id);
       const extensionSelect = $('extensionSelect');
       const animationSelect = $('animationSelect');
@@ -305,8 +326,9 @@
       const photoList = $('photoList');
       const photoListCount = $('photoListCount');
       const photoListEmpty = $('photoListEmpty');
+      const downloadImage = $('downloadImage');
       const dots = [...document.querySelectorAll('.slide-dots span')];
-      const themes = ['light', 'dark', 'blue', 'pink', 'green', 'purple', 'orange', 'teal', 'red', 'yellow', 'indigo', 'sunset', 'mint', 'slate'];
+      const themes = ['light', 'dark', 'blue', 'pink', 'green', 'purple', 'orange', 'teal', 'red', 'yellow', 'indigo', 'sunset', 'mint', 'slate', 'aqua', 'rose', 'forest', 'coral', 'lavender', 'gold', 'ocean', 'crimson', 'emerald', 'coffee', 'sky', 'grape', 'charcoal', 'copper', 'ice'];
       let selectedPhotos = [];
       let currentIndex = 0;
       let timer = null;
@@ -389,6 +411,7 @@
           ? selectedPhotos[currentIndex].url
           : filenameFor(currentIndex);
         slideImage.hidden = true;
+        downloadImage.hidden = true;
         imageMessage.hidden = true;
         slideImage.className = '';
         slideImage.alt = selectedPhotos.length
@@ -399,6 +422,11 @@
         slideImage.onload = () => {
           if (token !== loadToken) return;
           slideImage.hidden = false;
+          downloadImage.href = source;
+          downloadImage.download = selectedPhotos.length
+            ? selectedPhotos[currentIndex].name
+            : filenameFor(currentIndex);
+          downloadImage.hidden = false;
           if (animate && animationSelect.value !== 'none') {
             slideImage.className = `effect-${animationSelect.value}`;
           }

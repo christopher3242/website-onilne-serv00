@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Knockout — Punch Arcade</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d12;
+      --panel: #141720;
+      --muted: #8b91a1;
+      --white: #f5f6fa;
+      --lime: #c8ff4d;
+      --pink: #ff5277;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 22px 34px;
+      color: var(--white);
+      background: radial-gradient(ellipse at 50% -20%, #22283a 0, var(--bg) 55%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    .app { width: min(100%, 1000px); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 900; letter-spacing: .16em; }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 11px; color: #11150c; background: var(--lime); font-size: 20px; }
+    #exitBtn { padding: 10px 16px; border: 1px solid #343846; border-radius: 10px; color: #d6d8e0; background: #171a23; text-decoration: none; font-size: 13px; font-weight: 700; transition: .2s; }
+    #exitBtn:hover { border-color: var(--lime); color: var(--lime); }
+
+    .intro { margin: 46px 0 28px; text-align: center; }
+    .eyebrow { margin: 0 0 9px; color: var(--lime); font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(34px, 6vw, 58px); line-height: 1; letter-spacing: -.055em; }
+    .intro p { max-width: 570px; margin: 14px auto 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+    .game { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .8fr); overflow: hidden; border: 1px solid #292d39; border-radius: 22px; background: linear-gradient(145deg, #171a24, #101219); box-shadow: 0 24px 80px #0008; }
+    .arena { position: relative; display: flex; min-height: 430px; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 28px; background: radial-gradient(ellipse at 50% 52%, #282b38 0, #181b25 42%, #13151d 75%); }
+    .arena::before { position: absolute; inset: 0; background-image: radial-gradient(#ffffff0c 1px, transparent 1px); background-size: 18px 18px; content: ""; mask-image: linear-gradient(transparent, #000); }
+    .arena-label { z-index: 1; align-self: flex-start; color: #a4a9b6; font-size: 10px; font-weight: 800; letter-spacing: .19em; }
+    .bag-wrap { z-index: 1; position: relative; width: 176px; height: 250px; margin: 24px auto 15px; transform-origin: 50% 0; }
+    .chain { position: absolute; top: -28px; left: calc(50% - 2px); width: 4px; height: 40px; background: repeating-linear-gradient(to bottom, #858a96 0 4px, #333744 4px 7px); }
+    .bag { position: absolute; inset: 0 0 0; overflow: hidden; border: 2px solid #ff8197; border-radius: 48% 48% 40% 40% / 16% 16% 12% 12%; background: linear-gradient(100deg, #7d1932 0%, #ef365d 25%, #bf2446 56%, #74152c 100%); box-shadow: inset 14px 0 18px #ffffff19, inset -16px 0 20px #16030a55, 0 22px 32px #0008; }
+    .bag::before { position: absolute; top: 18px; left: 12px; width: 8px; height: 78%; border-radius: 10px; background: #ffffff19; content: ""; }
+    .bag::after { position: absolute; right: 12px; bottom: 22px; left: 12px; height: 4px; border-radius: 100%; background: #470d1d88; box-shadow: 0 -71px #470d1d88, 0 -142px #470d1d88; content: ""; }
+    .bag-logo { position: absolute; z-index: 1; top: 46%; left: 0; width: 100%; color: #ffe1e6; font-size: 11px; font-style: italic; font-weight: 1000; letter-spacing: .2em; text-align: center; text-shadow: 0 2px #76152a; }
+    .base { z-index: 1; width: 170px; height: 11px; margin-top: -3px; border-radius: 50%; background: #05060a; box-shadow: 0 3px 0 #373b48; }
+    .bag-wrap.hit { animation: swing .48s ease-out; }
+    @keyframes swing { 0% { transform: rotate(0); } 25% { transform: rotate(13deg); } 58% { transform: rotate(-8deg); } 100% { transform: rotate(0); } }
+    .hit-flash { position: absolute; z-index: 2; top: 40%; left: 50%; color: var(--lime); font-size: 32px; font-weight: 1000; opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(.5); }
+    .hit-flash.show { animation: flash .7s ease-out; }
+    @keyframes flash { 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(-8deg); } 100% { opacity: 0; transform: translate(-50%, -110%) scale(1); } }
+
+    .stats { display: flex; width: 100%; justify-content: center; gap: 32px; margin-top: 7px; }
+    .stat { text-align: center; }
+    .stat span { display: block; color: #878d9c; font-size: 9px; font-weight: 800; letter-spacing: .14em; }
+    .stat strong { display: block; margin-top: 3px; font-size: 18px; font-variant-numeric: tabular-nums; }
+
+    .controls { display: flex; flex-direction: column; justify-content: center; padding: 34px; }
+    .score-label { color: #9ba1b0; font-size: 10px; font-weight: 800; letter-spacing: .18em; }
+    .score { margin: 4px 0 0; color: var(--lime); font-size: clamp(64px, 9vw, 92px); font-weight: 900; letter-spacing: -.08em; line-height: 1.05; font-variant-numeric: tabular-nums; text-shadow: 0 0 36px #c8ff4d23; }
+    .rank { display: inline-flex; align-self: flex-start; margin: 10px 0 21px; padding: 6px 10px; border: 1px solid #3b442a; border-radius: 6px; color: var(--lime); background: #c8ff4d0b; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+    .punch-btn { min-height: 60px; border: 0; border-radius: 12px; color: #11150c; background: var(--lime); box-shadow: 0 5px 0 #8ab32d, 0 10px 28px #c8ff4d1b; cursor: pointer; font-size: 16px; font-weight: 1000; letter-spacing: .12em; transition: transform .1s, filter .15s; touch-action: manipulation; user-select: none; }
+    .punch-btn:hover { filter: brightness(1.08); }
+    .punch-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #8ab32d; }
+    .hint { margin: 13px 0 25px; color: #868c9a; font-size: 11px; text-align: center; }
+    .settings { padding-top: 18px; border-top: 1px solid #2b2f3b; }
+    .setting-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .setting-head label { color: #dfe1e8; font-size: 12px; font-weight: 700; }
+    .setting-head output { color: var(--lime); font-size: 11px; font-weight: 800; }
+    #volumeValue { color: var(--lime); font-size: 11px; font-weight: 800; }
+    .strength-setting { margin-top: 18px; }
+    input[type="range"] { width: 100%; height: 5px; margin: 0; border-radius: 5px; accent-color: var(--lime); cursor: pointer; }
+    .setting-foot { display: flex; justify-content: space-between; margin-top: 7px; color: #7f8593; font-size: 10px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; }
+    .toggle-copy strong { display: block; color: #dfe1e8; font-size: 12px; }
+    .toggle-copy span { display: block; margin-top: 3px; color: #858b99; font-size: 10px; }
+    .switch { position: relative; flex: 0 0 auto; width: 42px; height: 24px; }
+    .switch input { width: 0; height: 0; opacity: 0; }
+    .slider { position: absolute; inset: 0; border-radius: 20px; background: #363a46; cursor: pointer; transition: .2s; }
+    .slider::before { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: white; content: ""; transition: .2s; }
+    .switch input:checked + .slider { background: #799d2c; }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+    .note { margin: 18px 0 0; color: #717786; font-size: 10px; line-height: 1.5; }
+    footer { margin-top: 20px; color: #727887; font-size: 10px; line-height: 1.6; text-align: center; }
+
+    @media (max-width: 680px) {
+      body { padding: 18px 14px 26px; }
+      .intro { margin: 34px 0 23px; }
+      .intro p { max-width: 420px; font-size: 13px; }
+      .game { grid-template-columns: 1fr; border-radius: 18px; }
+      .arena { min-height: 355px; padding: 22px; }
+      .bag-wrap { width: 143px; height: 205px; margin-top: 25px; }
+      .base { width: 145px; }
+      .controls { padding: 26px 23px 24px; }
+      .score { font-size: 72px; }
+      .rank { margin-bottom: 16px; }
+      .hint { margin-bottom: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> KNOCKOUT ARCADE</div>
+      <a href="../games.html" id="exitBtn">← &nbsp; Exit</a>
+    </header>
+
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">Step up to the bag</p>
+      <h1 id="title">ONE PUNCH.<br>BIG SCORE.</h1>
+      <p>Give the bag your best shot. Hit the button or press Space and see how high your score can go.</p>
+    </section>
+
+    <section class="game" aria-label="Punching arcade game">
+      <div class="arena">
+        <div class="arena-label">◆ &nbsp; PUNCHING BAY</div>
+        <div class="bag-wrap" id="bagWrap" aria-hidden="true">
+          <div class="chain"></div>
+          <div class="bag"><span class="bag-logo">KNOCKOUT</span></div>
+        </div>
+        <div class="hit-flash" id="hitFlash" aria-hidden="true">POW!</div>
+        <div class="base"></div>
+        <div class="stats" aria-live="polite">
+          <div class="stat"><span>BEST</span><strong id="bestScore">000</strong></div>
+          <div class="stat"><span>LAST PUNCH</span><strong id="lastScore">—</strong></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="score-label">YOUR PUNCH SCORE</div>
+        <div class="score" id="score" aria-live="polite">000</div>
+        <div class="rank" id="rank">READY TO RUMBLE</div>
+        <button class="punch-btn" id="punchBtn" type="button">✊ &nbsp; PUNCH!</button>
+        <p class="hint">Tap / click or press Space</p>
+
+        <div class="settings">
+          <div class="setting-head">
+            <label for="volume">Sound volume</label>
+            <output id="volumeValue" for="volume">70%</output>
+          </div>
+          <input id="volume" type="range" min="0" max="100" value="70" aria-label="Sound volume">
+          <div class="setting-foot"><span>OFF</span><span>LOUD</span></div>
+          <div class="strength-setting">
+            <div class="setting-head">
+              <label for="strength">Punch strength</label>
+              <output id="strengthValue" for="strength">100%</output>
+            </div>
+            <input id="strength" type="range" min="0" max="5000" value="100" aria-label="Punch strength">
+            <div class="setting-foot"><span>0%</span><span>5000%</span></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>Vibration feedback</strong>
+              <span id="vibrationStatus">On supported devices</span>
+            </div>
+            <label class="switch" aria-label="Toggle vibration feedback">
+              <input id="vibration" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-copy">
+              <strong>Shake to punch</strong>
+              <span id="shakeStatus">Enable phone motion controls</span>
+            </div>
+            <label class="switch" aria-label="Toggle shake to punch">
+              <input id="shake" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <p class="note">This is a simulated arcade score, not a measurement of real punch force. Vibration depends on your device and browser.</p>
+      </div>
+    </section>
+    <footer>Punch safely — keep your device in hand and clear space around you.</footer>
+  </main>
+
+  <script>
+    (() => {
+      const scoreEl = document.getElementById('score');
+      const bestEl = document.getElementById('bestScore');
+      const lastEl = document.getElementById('lastScore');
+      const rankEl = document.getElementById('rank');
+      const bag = document.getElementById('bagWrap');
+      const flash = document.getElementById('hitFlash');
+      const volume = document.getElementById('volume');
+      const volumeValue = document.getElementById('volumeValue');
+      const strength = document.getElementById('strength');
+      const strengthValue = document.getElementById('strengthValue');
+      const vibration = document.getElementById('vibration');
+      const shake = document.getElementById('shake');
+      const shakeStatus = document.getElementById('shakeStatus');
+      let best = 0;
+      let audioContext;
+      let lastShake = 0;
+      let previousMotion = null;
+
+      const ranks = [
+        [0, 'NO POWER'],
+        [1, 'LIGHT TAP'],
+        [250, 'WARMING UP'],
+        [500, 'SOLID SHOT'],
+        [750, 'HEAVY HITTER'],
+        [900, 'KNOCKOUT!']
+      ];
+
+      function playImpact(power) {
+        const level = Number(volume.value) / 100;
+        if (!level) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        try {
+          audioContext ||= new AudioContextClass();
+          if (audioContext.state === 'suspended') audioContext.resume();
+          const now = audioContext.currentTime;
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = 'sawtooth';
+          oscillator.frequency.setValueAtTime(105 + power * 0.13, now);
+          oscillator.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, level * 0.2), now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(now);
+          oscillator.stop(now + 0.2);
+        } catch (_) {
+          // Sound is optional; the game remains playable if audio is unavailable.
+        }
+      }
+
+      function punch() {
+        const baseScore = Math.floor(180 + Math.random() * 821);
+        const result = Math.round(baseScore * Number(strength.value) / 100);
+        scoreEl.textContent = String(result).padStart(3, '0');
+        lastEl.textContent = String(result).padStart(3, '0');
+        if (result > best) {
+          best = result;
+          bestEl.textContent = String(best).padStart(3, '0');
+        }
+        rankEl.textContent = [...ranks].reverse().find(([threshold]) => result >= threshold)[1];
+        bag.classList.remove('hit');
+        flash.classList.remove('show');
+        void bag.offsetWidth;
+        bag.classList.add('hit');
+        flash.classList.add('show');
+        if (result > 0) {
+          playImpact(result);
+          if (vibration.checked && 'vibrate' in navigator) navigator.vibrate([25, 35, Math.round(25 + result / 18)]);
+        }
+      }
+
+      function handleMotion(event) {
+        const acceleration = event.acceleration;
+        const sample = acceleration || event.accelerationIncludingGravity;
+        if (!sample) return;
+        const x = sample.x || 0;
+        const y = sample.y || 0;
+        const z = sample.z || 0;
+        const force = acceleration
+          ? Math.hypot(x, y, z)
+          : previousMotion
+            ? Math.hypot(x - previousMotion.x, y - previousMotion.y, z - previousMotion.z)
+            : 0;
+        previousMotion = { x, y, z };
+        const now = Date.now();
+        if (force > (acceleration ? 18 : 12) && now - lastShake > 700) {
+          lastShake = now;
+          punch();
+        }
+      }
+
+      shake.addEventListener('change', async () => {
+        if (!shake.checked) {
+          window.removeEventListener('devicemotion', handleMotion);
+          shakeStatus.textContent = 'Shake controls off';
+          return;
+        }
+        if (!('DeviceMotionEvent' in window)) {
+          shake.checked = false;
+          shakeStatus.textContent = 'Motion controls not supported';
+          return;
+        }
+        try {
+          if (typeof DeviceMotionEvent.requestPermission === 'function') {
+            const permission = await DeviceMotionEvent.requestPermission();
+            if (permission !== 'granted') throw new Error('Motion permission denied');
+          }
+          window.addEventListener('devicemotion', handleMotion);
+          shakeStatus.textContent = 'Shake your phone to punch';
+        } catch (_) {
+          shake.checked = false;
+          shakeStatus.textContent = 'Motion permission unavailable';
+        }
+      });
+
+      document.getElementById('punchBtn').addEventListener('click', punch);
+      document.addEventListener('keydown', (event) => {
+        if ((event.code === 'Space' || event.code === 'Enter') && !event.repeat && event.target.tagName !== 'BUTTON') {
+          event.preventDefault();
+          punch();
+        }
+      });
+      volume.addEventListener('input', () => { volumeValue.value = `${volume.value}%`; });
+      strength.addEventListener('input', () => { strengthValue.value = `${strength.value}%`; });
+    })();
+  </script>
+</body>
+</html>

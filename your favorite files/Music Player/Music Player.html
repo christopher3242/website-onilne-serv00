@@ -85,7 +85,8 @@
     flex-wrap: wrap;
   }
 
-  button {
+  button,
+  .controls a {
     background-color: #ff4081;
     border: none;
     padding: 10px 15px;
@@ -97,13 +98,19 @@
     min-width: 80px;
   }
 
-  button:hover {
+  button:hover,
+  .controls a:hover {
     background-color: #e91e63;
     transform: scale(1.05);
   }
 
   #exit-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background-color: #607d8b;
+    color: #fff;
+    text-decoration: none;
   }
 
   #exit-btn:hover {
@@ -154,7 +161,7 @@
   body {
     min-height: 100vh;
     padding: clamp(16px, 4vw, 40px);
-    background: radial-gradient(circle at top, #29203a 0, #121212 48%);
+    background-color: #121212;
   }
 
   .title {
@@ -200,7 +207,8 @@
     gap: 8px;
   }
 
-  button {
+  button,
+  .controls a {
     min-width: 0;
     min-height: 46px;
     margin: 0;
@@ -295,25 +303,33 @@
     <option value="purple">Purple</option>
     <option value="teal">Teal</option>
     <option value="coral">Coral</option>
+    <option value="midnight">Midnight</option>
+    <option value="rose">Rose</option>
+    <option value="lavender">Lavender</option>
+    <option value="navy">Navy</option>
+    <option value="forest">Forest</option>
+    <option value="sunset">Sunset</option>
+    <option value="mint">Mint</option>
+    <option value="charcoal">Charcoal</option>
+    <option value="gold">Gold</option>
+    <option value="pink">Pink</option>
   </select>
 </div>
 
 <div class="player-container">
   <div class="song-info">
-    <h2 id="song-title">Tonp</h2>
+    <h2 id="song-title" aria-live="polite">Lobane (2026)</h2>
   </div>
   <audio id="audio-player" controls preload="metadata" aria-label="Music playback controls"></audio>
   <div class="controls" aria-label="Song controls">
-    <button id="prev-btn">Previous</button>
-    <button id="play-pause-btn">Play</button>
-    <button id="next-btn">Next</button>
-    <button id="loop-btn">Loop Off</button>
-    <a href="../../your%20favorite.html" style="text-decoration:none;">
-      <button id="exit-btn">Exit</button>
-    </a>
+    <button type="button" id="prev-btn">Previous</button>
+    <button type="button" id="play-pause-btn">Play</button>
+    <button type="button" id="next-btn">Next</button>
+    <button type="button" id="loop-btn" aria-pressed="false">Loop Off</button>
+    <a id="exit-btn" href="../../your%20favorite.html">Exit</a>
   </div>
   <div class="download-section">
-    <button id="download-btn" class="download-btn">Download MP3</button>
+    <button type="button" id="download-btn" class="download-btn">Download MP3</button>
   </div>
   <div class="volume-control">
     <label for="volume-slider">Volume:</label>
@@ -329,20 +345,21 @@
       src: "https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Photo%20Slideshow%20with%20Music/Lobane%20(2026).mp3"
     },
     {
-      title: "dirty4",
-      src: "https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Photo%20Slideshow%20with%20Music/dirty4.mp3"
+      title: "Dirty 5",
+      src: "https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Photo%20Slideshow%20with%20Music/Dirty5.mp3"
     },
     {
       title: "Orlpn",
       src: "https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Photo%20Slideshow%20with%20Music/Orlpn.mp3"
     },
     {
-      title: "dirty3",
-      src: "https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Photo%20Slideshow%20with%20Music/dirty3.mp3"
-    }
+      title: "Dirty 4",
+      src: "https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Photo%20Slideshow%20with%20Music/dirty4.mp3"
+    },
+
   ];
 
-  let currentSongIndex = 0; // Default to first song "Tonp"
+  let currentSongIndex = 0; // Start with the first song, "Lobane (2026)"
   let isLooping = false;
 
   // DOM elements
@@ -459,11 +476,17 @@
   document.getElementById('loop-btn').addEventListener('click', () => {
     isLooping = !isLooping;
     audioPlayer.loop = isLooping;
-    document.getElementById('loop-btn').textContent = isLooping ? 'Loop On' : 'Loop Off';
+    loopBtn.textContent = isLooping ? 'Loop On' : 'Loop Off';
+    loopBtn.setAttribute('aria-pressed', String(isLooping));
   });
 
   // Theme change handler
   themeSelect.addEventListener('change', () => {
+    themeSearch.value = '';
+    Array.from(themeSelect.options).forEach(option => {
+      option.hidden = false;
+    });
+
     const theme = themeSelect.value;
     switch(theme) {
       case 'default':
@@ -543,6 +566,66 @@
         document.body.style.color = '#000';
         titleElement.style.color = '#000';
         updateButtonColors('#FF7F50', '#000');
+        break;
+      case 'midnight':
+        document.body.style.background = '#0B1026';
+        document.body.style.color = '#fff';
+        titleElement.style.color = '#9FA8FF';
+        updateButtonColors('#3949AB');
+        break;
+      case 'rose':
+        document.body.style.background = '#7B1E3A';
+        document.body.style.color = '#fff';
+        titleElement.style.color = '#FFB6C1';
+        updateButtonColors('#C2185B');
+        break;
+      case 'lavender':
+        document.body.style.background = '#E6E6FA';
+        document.body.style.color = '#241B35';
+        titleElement.style.color = '#512DA8';
+        updateButtonColors('#9575CD', '#241B35');
+        break;
+      case 'navy':
+        document.body.style.background = '#001F3F';
+        document.body.style.color = '#fff';
+        titleElement.style.color = '#7FDBFF';
+        updateButtonColors('#0074D9');
+        break;
+      case 'forest':
+        document.body.style.background = '#1B4332';
+        document.body.style.color = '#fff';
+        titleElement.style.color = '#95D5B2';
+        updateButtonColors('#2D6A4F');
+        break;
+      case 'sunset':
+        document.body.style.background = '#6A1B4D';
+        document.body.style.color = '#fff';
+        titleElement.style.color = '#FFD166';
+        updateButtonColors('#E76F51');
+        break;
+      case 'mint':
+        document.body.style.background = '#B7E4C7';
+        document.body.style.color = '#163A2B';
+        titleElement.style.color = '#1B5E20';
+        updateButtonColors('#52B788', '#163A2B');
+        break;
+      case 'charcoal':
+        document.body.style.background = '#30343B';
+        document.body.style.color = '#fff';
+        titleElement.style.color = '#F4A261';
+        updateButtonColors('#495057');
+        break;
+      case 'gold':
+        document.body.style.background = '#5C4500';
+        document.body.style.color = '#fff';
+        titleElement.style.color = '#FFD700';
+        updateButtonColors('#D4A017', '#1A1A1A');
+        break;
+      case 'pink':
+        document.body.style.background = '#FCE4EC';
+        document.body.style.color = '#3A1024';
+        titleElement.style.color = '#AD1457';
+        updateButtonColors('#EC407A', '#fff');
         break;
     }
   });
