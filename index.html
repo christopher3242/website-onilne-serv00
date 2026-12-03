@@ -166,12 +166,17 @@
   }
 
   .overlay {
+    position: fixed;
+    inset: 0;
+    width: auto;
     min-height: 100vh;
     min-height: 100svh;
     height: auto;
     padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
     overflow-y: auto;
-    background: linear-gradient(135deg, #4e204b 0%, #794b14 100%);
+    background: radial-gradient(ellipse at center, #4e204b 0%, #28102f 58%, #120b18 100%);
+    box-shadow: inset 0 0 2pc rgba(255, 133, 245, 0.32);
+    isolation: isolate;
   }
 
   .loading-message {
@@ -233,6 +238,161 @@
     .loading-message { margin-top: 4.5rem; }
   }
 
+  /* Refined overlay and card styling */
+  .overlay {
+    background:
+      radial-gradient(circle at 18% 20%, rgba(255, 133, 245, 0.17), transparent 34%),
+      radial-gradient(circle at 82% 78%, rgba(255, 91, 221, 0.16), transparent 32%),
+      linear-gradient(145deg, #29103b 0%, #190d2b 52%, #0b0814 100%);
+    box-shadow: inset 0 0 2pc rgba(255, 133, 245, 0.32);
+  }
+
+  .loading-message {
+    position: relative;
+    overflow: hidden;
+    clip-path: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(108, 36, 153, 0.97), rgba(54, 20, 91, 0.98));
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.52), 0 0 34px rgba(255, 91, 221, 0.18);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .loading-message::before {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    top: -125px;
+    right: -65px;
+    border-radius: 50%;
+    background: rgba(255, 133, 245, 0.16);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+
+  .loading-message > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .loading-message h1 {
+    letter-spacing: -0.04em;
+    text-shadow: 0 2px 20px rgba(255, 133, 245, 0.24);
+  }
+
+  .loading-message p {
+    color: rgba(255, 255, 255, 0.84);
+  }
+
+  .button {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ff63d8, #a83cff);
+    box-shadow: 0 8px 22px rgba(13, 5, 24, 0.28);
+  }
+
+  .button:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ff8be5, #c36bff);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(13, 5, 24, 0.38);
+  }
+
+  .button:disabled {
+    cursor: wait;
+    opacity: 0.62;
+  }
+
+  .pin-section h2 {
+    margin: 0 0 0.25rem;
+    color: #fff;
+    font-size: 1.25rem;
+  }
+
+  .credential-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    width: min(100%, 300px);
+    margin: 0 auto 1rem;
+    padding: 0.3rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    background: rgba(16, 10, 27, 0.58);
+  }
+
+  .credential-switch button {
+    min-height: 42px;
+    padding: 0.6rem 0.8rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.75);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+
+  .credential-switch button[aria-pressed="true"] {
+    background: linear-gradient(135deg, #ff63d8, #a83cff);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(11, 4, 20, 0.3);
+  }
+
+  .credential-switch button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .credential-switch button:disabled {
+    cursor: not-allowed;
+    opacity: 0.62;
+  }
+
+  .pin-section .credential-switch + label {
+    margin-top: 0.25rem;
+  }
+
+  .pin-section input {
+    border: 1px solid rgba(255, 133, 245, 0.65);
+    outline: none;
+    background: rgba(16, 10, 27, 0.72);
+    color: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .pin-section input:focus {
+    border-color: #ffb0f6;
+    box-shadow: 0 0 0 4px rgba(255, 133, 245, 0.17);
+  }
+
+  .pin-section input::placeholder {
+    color: rgba(255, 255, 255, 0.56);
+  }
+
+  #pinFeedback {
+    min-height: 1.5em;
+    margin: 0;
+    color: #ffd0fa;
+    font-size: 0.95rem;
+  }
+
+  .progress-container {
+    background-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .progress-bar {
+    background: linear-gradient(90deg, #ff70df, #bd79ff);
+  }
+
+  @media (max-width: 600px) {
+    .loading-message {
+      border-radius: 20px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       scroll-behavior: auto !important;
@@ -252,15 +412,21 @@
     <p>Would you like a link? Of course! Choose whatever you'd like. We are open today and available 24/7.</p>
     <button class="button" id="holdButton">Click Me</button>
     <div class="pin-section" id="pinSection">
-      <label for="pinInput">Enter PIN code</label>
+      <h2>Sign-in options</h2>
+      <div class="credential-switch" role="group" aria-label="Choose sign-in method">
+        <button id="pinOption" type="button" aria-pressed="true">PIN</button>
+        <button id="passwordOption" type="button" aria-pressed="false">Password</button>
+      </div>
+      <label id="credentialLabel" for="pinInput">Enter PIN code</label>
       <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="pinFeedback">
-      <button class="button" id="pinButton" type="button">Submit PIN</button>
+      <input id="passwordInput" type="password" autocomplete="current-password" aria-describedby="pinFeedback" placeholder="Enter password" hidden>
+      <button class="button" id="pinButton" type="button">Sign in</button>
       <p id="pinFeedback" aria-live="polite"></p>
     </div>
-    <div class="progress-container" id="progressContainer">
+    <div class="progress-container" id="progressContainer" aria-hidden="true">
       <div class="progress-bar" id="progressBar"></div>
     </div>
-    <div id="loading-text">Loading, please wait...</div>
+    <p id="loading-text" role="status" aria-live="polite">Loading, please wait...</p>
   </div>
 </div>
 
@@ -271,8 +437,13 @@
   const loadingText = document.getElementById('loading-text');
   const pinSection = document.getElementById('pinSection');
   const pinInput = document.getElementById('pinInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const credentialLabel = document.getElementById('credentialLabel');
+  const pinOption = document.getElementById('pinOption');
+  const passwordOption = document.getElementById('passwordOption');
   const pinFeedback = document.getElementById('pinFeedback');
   const pinButton = document.getElementById('pinButton');
+  let credentialMode = 'pin';
 
   const loadingDuration = 1998;
   let progressInterval = null;
@@ -308,24 +479,50 @@
     }, 'Loading, please wait...');
   });
 
+  function setCredentialMode(mode) {
+    credentialMode = mode;
+    const usePassword = mode === 'password';
+    pinInput.hidden = usePassword;
+    passwordInput.hidden = !usePassword;
+    credentialLabel.htmlFor = usePassword ? 'passwordInput' : 'pinInput';
+    credentialLabel.textContent = usePassword ? 'Enter password' : 'Enter PIN code';
+    pinOption.setAttribute('aria-pressed', String(!usePassword));
+    passwordOption.setAttribute('aria-pressed', String(usePassword));
+    pinFeedback.textContent = '';
+    (usePassword ? passwordInput : pinInput).focus();
+  }
+
+  pinOption.addEventListener('click', () => setCredentialMode('pin'));
+  passwordOption.addEventListener('click', () => setCredentialMode('password'));
+
   function submitPin() {
-    if (pinInput.value !== '1998') {
-      pinFeedback.textContent = 'Incorrect PIN. Please try again.';
-      pinInput.focus();
+    const credentialInput = credentialMode === 'pin' ? pinInput : passwordInput;
+    const isValid = credentialMode === 'pin'
+      ? credentialInput.value === '1998'
+      : credentialInput.value === 'welcome2027';
+
+    if (!isValid) {
+      pinFeedback.textContent = `Incorrect ${credentialMode === 'pin' ? 'PIN' : 'password'}. Please try again.`;
+      credentialInput.focus();
       return;
     }
 
     pinFeedback.textContent = '';
     pinButton.disabled = true;
+    pinOption.disabled = true;
+    passwordOption.disabled = true;
     pinInput.disabled = true;
+    passwordInput.disabled = true;
     startLoading(() => {
       window.location.href = 'your favorite.html'; // Change URL here
-    }, 'PIN accepted. Loading...');
+    }, 'Sign-in accepted. Loading...');
   }
 
   pinButton.addEventListener('click', submitPin);
-  pinInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') submitPin();
+  [pinInput, passwordInput].forEach((input) => {
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') submitPin();
+    });
   });
 
 </script>

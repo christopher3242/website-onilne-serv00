@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hippo Chomp — Marble Mayhem</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #28344b;
+      --muted: #758096;
+      --paper: #fffdf6;
+      --line: #e9e5d8;
+      --pink: #f16f98;
+      --green: #76c868;
+      --blue: #58a9ed;
+      --orange: #ffad4c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 34px 18px 42px;
+      color: var(--ink);
+      font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, #ffefca 0, transparent 24rem),
+        radial-gradient(circle at 92% 34%, #e4f5ff 0, transparent 27rem),
+        #f7f6ef;
+    }
+
+    .app { width: min(960px, 100%); margin: 0 auto; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 8px; }
+    .eyebrow { color: #8790a1; font-size: 11px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+    .round-pill { padding: 8px 12px; border: 1px solid #e8e3d3; border-radius: 99px; background: #fffdf7; color: #7c8493; font-size: 12px; font-weight: 800; }
+    h1 { margin: 0; font-size: clamp(34px, 6vw, 56px); line-height: 1; letter-spacing: -.055em; }
+    h1 span { color: #f0a737; }
+    .intro { margin: 12px 0 20px; color: var(--muted); font-size: 15px; }
+
+    .game-shell { overflow: hidden; padding: 16px; border: 1px solid #e8e3d7; border-radius: 24px; background: rgba(255,253,246,.92); box-shadow: 0 18px 50px #52607914; }
+    .scorebar { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 9px; align-items: stretch; margin-bottom: 12px; }
+    .score-card { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .score-dot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--hippo); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hippo), white 84%); }
+    .score-copy { min-width: 0; flex: 1; }
+    .score-name { overflow: hidden; color: #737d91; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+    .score-value { margin-top: 1px; font-size: 22px; font-weight: 900; line-height: 1; }
+    .timer { display: grid; min-width: 78px; place-items: center; padding: 5px 12px; border-radius: 14px; background: #29354b; color: white; font-size: 23px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .timer small { color: #c7ceda; font-size: 8px; letter-spacing: .15em; }
+    .board-wrap { position: relative; overflow: hidden; border-radius: 18px; background: #e9f3e5; }
+    canvas { display: block; width: 100%; height: auto; touch-action: none; }
+    .board-hint { position: absolute; top: 12px; left: 50%; padding: 7px 12px; transform: translateX(-50%); border: 1px solid #ffffffa8; border-radius: 99px; background: #ffffffce; color: #68758a; font-size: 11px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+
+    .bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; }
+    .message { min-height: 20px; color: #727d90; font-size: 13px; font-weight: 700; }
+    .message strong { color: var(--ink); }
+    .actions { display: flex; gap: 8px; }
+    button { border: 0; font: inherit; cursor: pointer; }
+    .action { padding: 11px 17px; border-radius: 12px; background: #29354b; color: #fff; font-size: 13px; font-weight: 900; box-shadow: 0 3px 0 #172235; transition: transform .12s, box-shadow .12s; }
+    .action:hover { transform: translateY(-1px); box-shadow: 0 4px 0 #172235; }
+    .action:active { transform: translateY(2px); box-shadow: 0 1px 0 #172235; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #f0a737; outline-offset: 3px; }
+    .action.secondary { border: 1px solid var(--line); background: white; color: #727d90; box-shadow: none; }
+
+    .controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 13px; }
+    .control { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: #788297; font-size: 11px; font-weight: 800; transition: background .12s, transform .12s; user-select: none; touch-action: none; }
+    .control b { display: grid; min-width: 24px; height: 24px; place-items: center; border-radius: 7px; background: #f0f1f4; color: #515c72; font-size: 11px; }
+    .control.active { transform: translateY(2px); background: color-mix(in srgb, var(--hippo), white 91%); border-color: color-mix(in srgb, var(--hippo), white 65%); }
+    .control.active b { background: var(--hippo); color: white; }
+    .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .sound-control { display: flex; align-items: center; gap: 10px; color: #727d90; font-size: 12px; font-weight: 800; }
+    .sound-control input { width: min(180px, 34vw); accent-color: #f0a737; cursor: pointer; }
+    .volume-value { min-width: 39px; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+    .exit-link { display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #727d90; font-size: 12px; font-weight: 900; text-decoration: none; }
+    .exit-link:hover { border-color: #d4d0c4; background: #f8f7f1; }
+    .footnote { margin: 13px 2px 0; color: #969dad; font-size: 11px; text-align: center; }
+
+    @media (max-width: 650px) {
+      body { padding: 22px 10px 28px; }
+      .game-shell { padding: 10px; border-radius: 18px; }
+      .scorebar { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      .score-card { flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px; }
+      .score-name { font-size: 8px; }
+      .score-value { font-size: 19px; }
+      .timer { grid-column: 1 / -1; grid-row: 1; min-height: 42px; display: flex; justify-content: center; gap: 8px; }
+      .bottom-row { align-items: flex-start; flex-direction: column; }
+      .actions { width: 100%; }
+      .actions button { flex: 1; }
+      .controls { grid-template-columns: repeat(2, 1fr); }
+      .settings-row { align-items: flex-start; }
+      .sound-control { flex-wrap: wrap; }
+      .sound-control input { width: 100%; order: 3; }
+      .board-hint { top: 7px; font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topline">
+      <div class="eyebrow">A frantic marble-munching showdown</div>
+      <div class="round-pill">4 players · 1 winner</div>
+    </div>
+    <h1>HIPPO <span>CHOMP!</span></h1>
+    <p class="intro">Mash your lever, snatch the marbles, and claim the pond.</p>
+
+    <section class="game-shell" aria-label="Hippo Chomp game">
+      <div class="scorebar" aria-label="Player scores">
+        <div class="score-card" style="--hippo:var(--pink)"><span class="score-dot"></span><div class="score-copy"><div class="score-name">Pinky</div><div class="score-value" id="score0">0</div></div></div>
+        <div class="score-card" style="--hippo:var(--green)"><span class="score-dot"></span><div class="score-copy"><div class="score-name">Chomper</div><div class="score-value" id="score1">0</div></div></div>
+        <div class="score-card" style="--hippo:var(--blue)"><span class="score-dot"></span><div class="score-copy"><div class="score-name">Bubbles</div><div class="score-value" id="score2">0</div></div></div>
+        <div class="score-card" style="--hippo:var(--orange)"><span class="score-dot"></span><div class="score-copy"><div class="score-name">Peaches</div><div class="score-value" id="score3">0</div></div></div>
+        <div class="timer"><span id="time">45</span><small>SECONDS</small></div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board-hint" id="marbleHint">20 marbles in the pond</div>
+        <canvas id="game" width="800" height="600" aria-label="Game board. Click a hippo to chomp."></canvas>
+      </div>
+      <div class="bottom-row">
+        <div class="message" id="message" role="status" aria-live="polite">Ready? Hit start and chomp as fast as you can!</div>
+        <div class="actions"><button class="action" id="startBtn">Start game</button><button class="action secondary" id="resetBtn">Reset</button></div>
+      </div>
+      <div class="controls" aria-label="Chomp controls">
+        <button class="control" data-player="0" style="--hippo:var(--pink)"><b>A</b> Pinky</button>
+        <button class="control" data-player="1" style="--hippo:var(--green)"><b>J</b> Chomper</button>
+        <button class="control" data-player="2" style="--hippo:var(--blue)"><b>Z</b> Bubbles</button>
+        <button class="control" data-player="3" style="--hippo:var(--orange)"><b>M</b> Peaches</button>
+      </div>
+      <div class="settings-row">
+        <label class="sound-control" for="volumeControl">
+          <span>🔊 Sound</span>
+          <input id="volumeControl" type="range" min="0" max="100" value="65" aria-label="Sound volume" />
+          <span class="volume-value" id="volumeValue" aria-live="polite">65%</span>
+        </label>
+        <a class="exit-link" id="exitBtn" href="../Games.html" aria-label="Exit game">Exit</a>
+      </div>
+    </section>
+    <p class="footnote">Hold A, J, Z, or M—or press and hold a lever. On supported phones, chomp feedback also vibrates.</p>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      const keys = ['a', 'j', 'z', 'm'];
+      const colors = [
+        { main: '#f16f98', shade: '#d94f7b', light: '#ffb1c9', label: 'PINKY' },
+        { main: '#76c868', shade: '#51a94f', light: '#b5e99f', label: 'CHOMPER' },
+        { main: '#58a9ed', shade: '#3888cf', light: '#a6dbff', label: 'BUBBLES' },
+        { main: '#ffad4c', shade: '#e88d2d', light: '#ffd38d', label: 'PEACHES' }
+      ];
+      const players = [
+        { x: 400, y: 74, angle: 0 },
+        { x: 726, y: 300, angle: Math.PI / 2 },
+        { x: 400, y: 526, angle: Math.PI },
+        { x: 74, y: 300, angle: -Math.PI / 2 }
+      ].map((p, i) => ({ ...p, score: 0, held: false, chomp: 0, color: colors[i] }));
+      const CENTER = { x: 400, y: 300 };
+      let marbles = [];
+      let running = false;
+      let ended = false;
+      let timeLeft = 45;
+      let lastFrame = 0;
+      let clockAccumulator = 0;
+      let previousTime = performance.now();
+      let flash = 0;
+      let audioContext = null;
+      let masterGain = null;
+      let volume = 0.65;
+      let lastChompSound = 0;
+
+      function initializeAudio() {
+        if (audioContext) {
+          if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+          return;
+        }
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        try {
+          audioContext = new AudioContextClass();
+          masterGain = audioContext.createGain();
+          masterGain.gain.value = volume;
+          masterGain.connect(audioContext.destination);
+        } catch (_) {
+          audioContext = null;
+          masterGain = null;
+        }
+      }
+
+      function playTone(frequency, duration = .11, type = 'sine', loudness = .18) {
+        if (!volume) return;
+        initializeAudio();
+        if (!audioContext || !masterGain) return;
+        const now = audioContext.currentTime;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(Math.max(.0001, loudness), now);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+        oscillator.connect(gain);
+        gain.connect(masterGain);
+        oscillator.start(now);
+        oscillator.stop(now + duration);
+      }
+
+      function vibrate(pattern) {
+        if ('vibrate' in navigator) {
+          try { navigator.vibrate(pattern); } catch (_) { /* Vibration may be blocked by the browser. */ }
+        }
+      }
+
+      function spawnMarbles(count = 20) {
+        marbles = [];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const radius = 22 + Math.random() * 112;
+          marbles.push({
+            x: CENTER.x + Math.cos(angle) * radius * 1.12,
+            y: CENTER.y + Math.sin(angle) * radius * .72,
+            vx: (Math.random() - .5) * 62,
+            vy: (Math.random() - .5) * 62,
+            r: 8 + Math.random() * 2,
+            hue: Math.random() * 360,
+            spin: Math.random() * 6
+          });
+        }
+      }
+
+      function setMessage(text) { document.getElementById('message').innerHTML = text; }
+      function syncHud() {
+        players.forEach((p, i) => { document.getElementById(`score${i}`).textContent = p.score; });
+        document.getElementById('time').textContent = timeLeft;
+        document.getElementById('marbleHint').textContent = ended
+          ? `${marbles.length} marble${marbles.length === 1 ? '' : 's'} left in the pond`
+          : `${marbles.length} marbles in the pond`;
+      }
+
+      function startGame() {
+        if (running) return;
+        initializeAudio();
+        if (ended || marbles.length === 0) resetGame();
+        running = true;
+        playTone(520, .16, 'triangle', .12);
+        vibrate(18);
+        ended = false;
+        clockAccumulator = 0;
+        document.getElementById('startBtn').textContent = 'Game in progress';
+        setMessage('Chomp, chomp! <strong>Grab those marbles!</strong>');
+      }
+
+      function resetGame() {
+        running = false;
+        ended = false;
+        timeLeft = 45;
+        clockAccumulator = 0;
+        players.forEach(p => { p.score = 0; p.held = false; p.chomp = 0; });
+        document.querySelectorAll('.control').forEach(button => button.classList.remove('active'));
+        spawnMarbles(20);
+        document.getElementById('startBtn').textContent = 'Start game';
+        setMessage('Ready? Hit start and chomp as fast as you can!');
+        syncHud();
+      }
+
+      function finishGame() {
+        running = false;
+        ended = true;
+        players.forEach(p => { p.held = false; });
+        document.querySelectorAll('.control').forEach(button => button.classList.remove('active'));
+        const high = Math.max(...players.map(p => p.score));
+        const winners = players.map((p, i) => p.score === high ? colors[i].label : null).filter(Boolean);
+        let result = winners.length > 1 ? `It's a tie: <strong>${winners.join(' & ')}</strong>!` : `<strong>${winners[0]}</strong> wins the pond!`;
+        if (marbles.length === 0) result += ' All marbles gobbled up!';
+        else result += ` ${marbles.length} marble${marbles.length === 1 ? '' : 's'} left!`;
+        setMessage(result);
+        playTone(660, .22, 'triangle', .16);
+        setTimeout(() => playTone(880, .28, 'triangle', .14), 130);
+        vibrate([35, 45, 70]);
+        document.getElementById('startBtn').textContent = 'Play again';
+        syncHud();
+      }
+
+      function setHeld(index, value) {
+        if (!running) return;
+        players[index].held = value;
+        document.querySelector(`.control[data-player="${index}"]`).classList.toggle('active', value);
+      }
+
+      function chomp(player) {
+        if (!running || !player.held) return;
+        player.chomp = Math.min(1, player.chomp + .22);
+        const reach = 55 + player.chomp * 74;
+        const hx = player.x - Math.sin(player.angle) * reach;
+        const hy = player.y + Math.cos(player.angle) * reach;
+        for (let i = marbles.length - 1; i >= 0; i--) {
+          const marble = marbles[i];
+          if (Math.hypot(marble.x - hx, marble.y - hy) < 124) {
+            marbles.splice(i, 1);
+            player.score++;
+            flash = .22;
+            const now = performance.now();
+            if (now - lastChompSound > 90) {
+              playTone(420 + player.score % 5 * 65, .09, 'sine', .13);
+              lastChompSound = now;
+            }
+            vibrate(12);
+            syncHud();
+            if (marbles.length === 0) finishGame();
+            break;
+          }
+        }
+      }
+
+      function update(dt) {
+        if (running) {
+          clockAccumulator += dt;
+          if (clockAccumulator >= 1) {
+            const elapsed = Math.floor(clockAccumulator);
+            clockAccumulator -= elapsed;
+            timeLeft = Math.max(0, timeLeft - elapsed);
+            syncHud();
+            if (timeLeft === 0) finishGame();
+          }
+          if (!running) {
+            flash = Math.max(0, flash - dt);
+            return;
+          }
+          players.forEach(player => {
+            if (!running) return;
+            player.chomp += ((player.held ? 1 : 0) - player.chomp) * Math.min(1, dt * (player.held ? 11 : 8));
+            if (player.held) chomp(player);
+          });
+          for (const marble of marbles) {
+            marble.x += marble.vx * dt;
+            marble.y += marble.vy * dt;
+            marble.vx += (CENTER.x - marble.x) * dt * .12;
+            marble.vy += (CENTER.y - marble.y) * dt * .12;
+            marble.vx *= Math.pow(.985, dt * 60);
+            marble.vy *= Math.pow(.985, dt * 60);
+            const dx = marble.x - CENTER.x;
+            const dy = marble.y - CENTER.y;
+            if (Math.abs(dx) > 151) marble.vx *= -1;
+            if (Math.abs(dy) > 104) marble.vy *= -1;
+            marble.x = Math.max(242, Math.min(558, marble.x));
+            marble.y = Math.max(188, Math.min(412, marble.y));
+            marble.spin += dt * 2;
+          }
+        }
+        flash = Math.max(0, flash - dt);
+      }
+
+      function roundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      }
+
+      function drawBoard() {
+        ctx.clearRect(0, 0, 800, 600);
+        ctx.fillStyle = '#e8f2e3';
+        ctx.fillRect(0, 0, 800, 600);
+        ctx.save();
+        ctx.shadowColor = '#507b5b22';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 7;
+        roundedRect(28, 24, 744, 552, 32);
+        ctx.fillStyle = '#f7f2d9';
+        ctx.fill();
+        ctx.restore();
+        roundedRect(37, 33, 726, 534, 27);
+        ctx.fillStyle = '#d5edca';
+        ctx.fill();
+        ctx.strokeStyle = '#c1dfb5';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(400, 300, 242, 154, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#a9dfd5';
+        ctx.fill();
+        ctx.strokeStyle = '#8ecfc4';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.setLineDash([5, 10]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#c9eee5';
+        ctx.beginPath();
+        ctx.ellipse(400, 300, 222, 136, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        for (let i = 0; i < 14; i++) {
+          const x = 270 + (i * 67 % 260);
+          const y = 210 + (i * 43 % 180);
+          ctx.beginPath();
+          ctx.ellipse(x, y, 9, 3, (i % 4) * .7, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff35';
+          ctx.fill();
+        }
+        ctx.restore();
+
+        const labels = [
+          { x: 400, y: 48, text: 'PINKY', c: colors[0].shade },
+          { x: 716, y: 300, text: 'CHOMPER', c: colors[1].shade },
+          { x: 400, y: 552, text: 'BUBBLES', c: colors[2].shade },
+          { x: 84, y: 300, text: 'PEACHES', c: colors[3].shade }
+        ];
+        labels.forEach((item, i) => {
+          ctx.save();
+          ctx.translate(item.x, item.y);
+          if (i === 1) ctx.rotate(Math.PI / 2);
+          if (i === 3) ctx.rotate(-Math.PI / 2);
+          ctx.fillStyle = item.c;
+          ctx.font = '900 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(item.text, 0, 0);
+          ctx.restore();
+        });
+
+        drawScoringPockets();
+        players.forEach(drawHippo);
+        marbles.forEach(drawMarble);
+        if (flash > 0) {
+          ctx.fillStyle = `rgba(255,255,255,${flash * .7})`;
+          ctx.fillRect(0, 0, 800, 600);
+        }
+        if (!running && !ended) drawReadyOverlay();
+        if (ended) drawEndOverlay();
+      }
+
+      function drawScoringPockets() {
+        players.forEach((p, i) => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.beginPath();
+          ctx.ellipse(0, 26, 36, 14, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#708168';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(0, 22, 32, 12, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#f3e9c8';
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawHippo(player, index) {
+        const c = player.color;
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.rotate(player.angle);
+        ctx.shadowColor = '#31443930';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 5;
+
+        // Rounded body and little feet.
+        ctx.fillStyle = c.shade;
+        [-1, 1].forEach(side => {
+          ctx.beginPath();
+          ctx.ellipse(side * 25, -3, 12, 18, side * .2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 40, 46, 0, 0, Math.PI * 2);
+        ctx.fillStyle = c.main;
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = c.light;
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 25, 32, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Spring neck and chomping head extend toward the pond.
+        const extension = player.chomp * 60;
+        const headY = 43 + extension;
+        ctx.strokeStyle = c.shade;
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 21);
+        ctx.lineTo(0, headY - 15);
+        ctx.stroke();
+        ctx.strokeStyle = c.light;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(0, 24);
+        ctx.lineTo(0, headY - 17);
+        ctx.stroke();
+
+        ctx.fillStyle = c.main;
+        ctx.beginPath();
+        ctx.ellipse(0, headY, 30, 34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffd7c5';
+        ctx.beginPath();
+        ctx.ellipse(0, headY + 12, 24, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Open mouth and little square teeth.
+        ctx.beginPath();
+        ctx.ellipse(0, headY + 18, 19, 9 + player.chomp * 5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#8e4355';
+        ctx.fill();
+        ctx.fillStyle = '#fff9e9';
+        for (const tx of [-10, 0, 10]) {
+          ctx.beginPath();
+          ctx.roundRect(tx - 3, headY + 10, 6, 6, 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#28344b';
+        ctx.beginPath(); ctx.arc(-10, headY - 8, 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(10, headY - 8, 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(-11, headY - 9, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9, headY - 9, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Lever button on the hippo's back.
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffffb0';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fillStyle = player.held ? '#fff' : c.shade;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawMarble(m) {
+        const gradient = ctx.createRadialGradient(m.x - 3, m.y - 4, 1, m.x, m.y, m.r + 1);
+        gradient.addColorStop(0, '#fff');
+        gradient.addColorStop(.22, `hsl(${m.hue}, 95%, 79%)`);
+        gradient.addColorStop(1, `hsl(${m.hue}, 75%, 49%)`);
+        ctx.save();
+        ctx.shadowColor = `hsla(${m.hue}, 80%, 35%, .3)`;
+        ctx.shadowBlur = 5;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff9c';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawReadyOverlay() {
+        ctx.fillStyle = '#25334a20';
+        ctx.fillRect(230, 251, 340, 98);
+        roundedRect(235, 246, 330, 98, 20);
+        ctx.fillStyle = '#fffdf2ed';
+        ctx.fill();
+        ctx.fillStyle = '#29354b';
+        ctx.textAlign = 'center';
+        ctx.font = '900 21px system-ui, sans-serif';
+        ctx.fillText('READY, SET, CHOMP!', 400, 283);
+        ctx.fillStyle = '#748095';
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillText('Press Start, then mash your lever!', 400, 309);
+      }
+
+      function drawEndOverlay() {
+        ctx.fillStyle = '#25334a35';
+        ctx.fillRect(230, 251, 340, 98);
+        roundedRect(235, 246, 330, 98, 20);
+        ctx.fillStyle = '#fffdf2ed';
+        ctx.fill();
+        ctx.fillStyle = '#29354b';
+        ctx.textAlign = 'center';
+        ctx.font = '900 23px system-ui, sans-serif';
+        ctx.fillText('TIME’S UP!', 400, 284);
+        ctx.fillStyle = '#748095';
+        ctx.font = '700 12px system-ui, sans-serif';
+        ctx.fillText('Check the scoreboard for the winner!', 400, 310);
+      }
+
+      function frame(now) {
+        const dt = Math.min(.04, (now - previousTime) / 1000 || 0);
+        previousTime = now;
+        update(dt);
+        drawBoard();
+        requestAnimationFrame(frame);
+      }
+
+      document.getElementById('startBtn').addEventListener('click', startGame);
+      document.getElementById('resetBtn').addEventListener('click', resetGame);
+      const volumeControl = document.getElementById('volumeControl');
+      const volumeValue = document.getElementById('volumeValue');
+      volumeControl.addEventListener('input', () => {
+        volume = Number(volumeControl.value) / 100;
+        volumeValue.textContent = `${volumeControl.value}%`;
+        if (masterGain && audioContext) masterGain.gain.setTargetAtTime(volume, audioContext.currentTime, .03);
+        if (volume > 0) initializeAudio();
+      });
+      document.querySelectorAll('.control').forEach(button => {
+        const index = Number(button.dataset.player);
+        button.addEventListener('pointerdown', event => { event.preventDefault(); button.setPointerCapture(event.pointerId); setHeld(index, true); });
+        button.addEventListener('pointerup', () => setHeld(index, false));
+        button.addEventListener('pointercancel', () => setHeld(index, false));
+        button.addEventListener('lostpointercapture', () => setHeld(index, false));
+      });
+      window.addEventListener('keydown', event => {
+        const index = keys.indexOf(event.key.toLowerCase());
+        if (index !== -1 && !event.repeat) { event.preventDefault(); setHeld(index, true); }
+        if (event.key === ' ' && !running) { event.preventDefault(); startGame(); }
+      });
+      window.addEventListener('keyup', event => {
+        const index = keys.indexOf(event.key.toLowerCase());
+        if (index !== -1) setHeld(index, false);
+      });
+      window.addEventListener('blur', () => players.forEach((p, i) => setHeld(i, false)));
+      let canvasPointerPlayer = null;
+      function releaseCanvasPointer() {
+        if (canvasPointerPlayer !== null) setHeld(canvasPointerPlayer, false);
+        canvasPointerPlayer = null;
+      }
+      canvas.addEventListener('pointerdown', event => {
+        if (!running) return;
+        event.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const x = (event.clientX - rect.left) * 800 / rect.width;
+        const y = (event.clientY - rect.top) * 600 / rect.height;
+        let closest = 0;
+        players.forEach((p, i) => { if (Math.hypot(x - p.x, y - p.y) < Math.hypot(x - players[closest].x, y - players[closest].y)) closest = i; });
+        canvasPointerPlayer = closest;
+        canvas.setPointerCapture(event.pointerId);
+        setHeld(closest, true);
+      });
+      canvas.addEventListener('pointerup', releaseCanvasPointer);
+      canvas.addEventListener('pointercancel', releaseCanvasPointer);
+      canvas.addEventListener('lostpointercapture', releaseCanvasPointer);
+
+      spawnMarbles();
+      syncHud();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

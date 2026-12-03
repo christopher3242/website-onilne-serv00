@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f6f9ff" />
+  <title>Elefun Butterfly Chase</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20294a;
+      --muted: #66708e;
+      --purple: #7358e8;
+      --pink: #ff7095;
+      --surface: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(180deg, #f7f7ff 0%, #eef8ff 48%, #fff8ee 100%);
+      font-family: ui-rounded, "Trebuchet MS", system-ui, -apple-system, sans-serif;
+    }
+    button { font: inherit; }
+    .page { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 56px; }
+    .hero { text-align: center; padding: 10px 12px 24px; }
+    .eyebrow { display: inline-block; border-radius: 999px; padding: 7px 13px; background: #eeeaff; color: #6048c6; font-size: .78rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    h1 { margin: 14px 0 8px; font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1; letter-spacing: -.055em; }
+    h1 span { color: var(--purple); }
+    .hero p { max-width: 650px; margin: 14px auto 0; color: var(--muted); font-size: 1.06rem; line-height: 1.65; }
+    .game-card { overflow: hidden; border: 1px solid #e7e8f5; border-radius: 26px; background: var(--surface); box-shadow: 0 22px 65px #34406c18; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid #edf0f7; }
+    .toolbar-label { color: var(--muted); font-size: .88rem; font-weight: 700; }
+    .toolbar-actions { display: flex; align-items: center; gap: 14px; }
+    .sound-control { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .82rem; font-weight: 700; }
+    .sound-control input { width: 100px; accent-color: var(--purple); cursor: pointer; }
+    .sound-control output { min-width: 38px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .exit-button { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px; border: 1px solid #e6e7f0; border-radius: 12px; color: var(--ink); background: #fff; text-decoration: none; font-size: .9rem; font-weight: 800; transition: .15s ease; }
+    .exit-button:hover { border-color: #b7aaff; color: var(--purple); transform: translateY(-1px); }
+    .player-select { display: flex; align-items: center; gap: 7px; }
+    .player-select button { min-width: 38px; height: 38px; border: 1px solid #e6e7f0; border-radius: 12px; background: #fff; color: var(--ink); cursor: pointer; font-weight: 800; transition: .15s ease; }
+    .player-select button:hover { transform: translateY(-1px); border-color: #b7aaff; }
+    .player-select button.active { border-color: var(--purple); background: var(--purple); color: white; box-shadow: 0 5px 13px #7358e83b; }
+    .cpu-control { display: flex; align-items: center; gap: 7px; margin-top: 9px; color: var(--muted); font-size: .82rem; font-weight: 700; }
+    .cpu-control select { border: 1px solid #e6e7f0; border-radius: 8px; padding: 4px 7px; color: var(--ink); background: #fff; font: inherit; }
+    .status { display: flex; align-items: center; gap: 20px; color: var(--muted); font-size: .9rem; font-weight: 700; }
+    .status strong { color: var(--ink); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+    .stage { position: relative; background: #dff5ff; }
+    .stage.catch-feedback { animation: catchFlash .22s ease-out; }
+    @keyframes catchFlash { 50% { filter: brightness(1.12) saturate(1.18); } }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 900 / 500; touch-action: none; }
+    .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: #20294a45; }
+    .overlay[hidden] { display: none; }
+    .dialog { width: min(390px, 100%); padding: 26px; border: 1px solid #ffffffb8; border-radius: 22px; background: #ffffffed; text-align: center; box-shadow: 0 16px 45px #18204435; backdrop-filter: blur(8px); }
+    .dialog .big-emoji { font-size: 3rem; }
+    .dialog h2 { margin: 7px 0; font-size: 1.7rem; }
+    .dialog p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; }
+    .primary { border: 0; border-radius: 13px; padding: 12px 22px; background: var(--purple); color: white; cursor: pointer; font-weight: 800; box-shadow: 0 6px 14px #7358e83b; }
+    .primary:hover { background: #6146d7; transform: translateY(-1px); }
+    .controls { display: flex; justify-content: center; gap: 8px 18px; flex-wrap: wrap; padding: 14px 18px; border-top: 1px solid #edf0f7; color: var(--muted); font-size: .85rem; }
+    .key { display: inline-grid; min-width: 24px; height: 23px; margin: 0 2px; place-items: center; padding: 0 5px; border: 1px solid #dfe2ec; border-radius: 6px; background: #f8f9fc; color: #424b68; font-size: .75rem; font-weight: 800; }
+    .mobile-hint { display: none; }
+    .info-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 22px; margin-top: 26px; }
+    .info-card { padding: 24px; border: 1px solid #e7e8f5; border-radius: 22px; background: #ffffffd9; }
+    .info-card h2 { margin: 0 0 12px; font-size: 1.25rem; }
+    .info-card p { margin: 0; color: var(--muted); line-height: 1.7; }
+    .features { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 17px; }
+    .feature { padding: 13px; border-radius: 14px; background: #f6f5ff; }
+    .feature strong { display: block; margin-bottom: 4px; font-size: .91rem; }
+    .feature span { color: var(--muted); font-size: .84rem; line-height: 1.45; }
+    .details { display: grid; gap: 13px; margin: 0; padding: 0; list-style: none; }
+    .details li { display: flex; gap: 10px; color: var(--muted); line-height: 1.5; }
+    .details b { color: var(--ink); }
+    .note { margin-top: 18px !important; padding: 12px 14px; border-radius: 13px; background: #fff6df; color: #745c20 !important; font-size: .88rem; }
+    @media (max-width: 650px) {
+      .page { width: min(100% - 20px, 540px); padding-top: 18px; }
+      .hero { padding-bottom: 18px; }
+      .toolbar { align-items: flex-start; flex-direction: column; padding: 14px; }
+      .toolbar-actions { width: 100%; justify-content: space-between; }
+      .sound-control { gap: 6px; }
+      .sound-control input { width: min(25vw, 100px); }
+      .status { position: absolute; z-index: 1; top: 10px; left: 12px; gap: 13px; color: #46516b; }
+      .status strong { color: #20294a; }
+      .stage { padding-top: 34px; }
+      .info-grid { grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
+      .info-card { padding: 19px; }
+      .features { gap: 9px; }
+      .mobile-hint { display: inline; }
+      .desktop-hint { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <span class="eyebrow">A classic butterfly chase</span>
+      <h1>Ready, set, <span>Elefun!</span></h1>
+      <p>Get your net ready! Elefun sends a flutter of colorful butterflies flying, and it’s up to you to catch as many as you can before time runs out.</p>
+    </header>
+
+    <section class="game-card" aria-label="Butterfly catching game">
+      <div class="toolbar">
+        <div>
+          <div class="toolbar-label">Choose your players</div>
+          <div class="player-select" role="group" aria-label="Number of players">
+            <button type="button" data-players="1" class="active" aria-pressed="true">1</button>
+            <button type="button" data-players="2" aria-pressed="false">2</button>
+            <button type="button" data-players="3" aria-pressed="false">3</button>
+            <button type="button" data-players="4" aria-pressed="false">4</button>
+          </div>
+          <label class="cpu-control" for="cpuCount">CPU opponents
+            <select id="cpuCount" aria-label="Number of CPU opponents">
+              <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select>
+          </label>
+        </div>
+        <div class="status" aria-live="polite"><span>TIME <strong id="time">45</strong></span><span>CAUGHT <strong id="score">0</strong></span></div>
+        <div class="toolbar-actions">
+          <label class="sound-control" for="volume">🔊 Volume
+            <input id="volume" type="range" min="0" max="100" value="65" aria-label="Sound volume" />
+            <output id="volumeValue" for="volume">65%</output>
+          </label>
+          <button class="exit-button" id="resetButton" type="button">Reset</button>
+          <a class="exit-button" href="../Games.html" aria-label="Exit game">Exit</a>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas id="game" width="900" height="500" aria-label="Game scene: catch the flying butterflies"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="dialog">
+            <div class="big-emoji" id="dialogEmoji">🦋</div>
+            <h2 id="dialogTitle">Butterfly blast!</h2>
+            <p id="dialogText">Move your net and catch the butterflies. You have 45 seconds—ready?</p>
+            <button class="primary" id="startButton" type="button">Start the chase</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls" id="controls">
+        <span><b>Player 1:</b> Touch or click and drag to move your net.</span>
+        <span class="desktop-hint"><b>Player 2:</b> <kbd class="key">J</kbd><kbd class="key">L</kbd></span>
+        <span class="desktop-hint"><b>Player 3:</b> <kbd class="key">F</kbd><kbd class="key">H</kbd></span>
+        <span class="desktop-hint"><b>Player 4:</b> <kbd class="key">4</kbd><kbd class="key">6</kbd></span>
+        <span>Catch butterflies near the bottom of the screen!</span>
+      </div>
+    </section>
+
+    <section class="info-grid" aria-label="About the game">
+      <article class="info-card">
+        <h2>Butterfly blasting fun</h2>
+        <p>The classic Elefun game is back for a fluttery butterfly chase! In the original game, a motor blows paper butterflies up through the elephant’s long trunk. Elefun begins with a trumpet call and plays music while the butterflies fly. Grab a net and race to catch them—sometimes they flutter out one at a time, and sometimes they fly out with friends!</p>
+        <div class="features">
+          <div class="feature"><strong>🏃 Run, chase &amp; catch</strong><span>Fast-paced play gets kids moving and practicing coordination.</span></div>
+          <div class="feature"><strong>🎉 A surprise every time</strong><span>Fluttering butterflies make every round unpredictable.</span></div>
+          <div class="feature"><strong>🏆 Catch to win</strong><span>The player who catches the most butterflies wins!</span></div>
+          <div class="feature"><strong>👨‍👩‍👧‍👦 Play together</strong><span>Recommended for 1–4 players, ages 4 and up.</span></div>
+        </div>
+      </article>
+      <aside class="info-card">
+        <h2>Game-day details</h2>
+        <ul class="details">
+          <li><span>🧺</span><span><b>Includes:</b> 1 Elefun with trunk, 25 butterflies, 2 butterfly nets, and complete instructions.</span></li>
+          <li><span>🔋</span><span><b>Batteries:</b> Requires 4 C batteries. New, high-quality alkaline batteries, such as Duracell, are suggested for best performance.</span></li>
+          <li><span>🐘</span><span><b>Gameplay tip:</b> Fold the trunk against the seam to help the butterflies fly!</span></li>
+          <li><span>📅</span><span><b>A little history:</b> Elefun is a children’s game first released by Hasbro in 1993.</span></li>
+        </ul>
+        <p class="note">For this digital version, use the keys shown above—or touch and drag to swoop your net under the butterflies.</p>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      const stage = canvas.parentElement;
+      const overlay = document.getElementById('overlay');
+      const volumeSlider = document.getElementById('volume');
+      const volumeValue = document.getElementById('volumeValue');
+      const cpuCountSelect = document.getElementById('cpuCount');
+      const timeDisplay = document.getElementById('time');
+      const scoreDisplay = document.getElementById('score');
+      const startButton = document.getElementById('startButton');
+      const resetButton = document.getElementById('resetButton');
+      const W = canvas.width, H = canvas.height;
+      const colors = ['#ff668a', '#ffc83d', '#48c8a3', '#8a70f2', '#ff945e', '#28a8d8', '#e05fcb', '#7aa83f'];
+      const playerKeys = [
+        { left: ['a', 'arrowleft'], right: ['d', 'arrowright'] },
+        { left: ['j'], right: ['l'] },
+        { left: ['f'], right: ['h'] },
+        { left: ['4'], right: ['6'] }
+      ];
+      let players = 1, cpuCount = 0, butterflies = [], scores = Array(8).fill(0);
+      let running = false, remaining = 45, lastTime = 0, spawnClock = 0;
+      let held = new Set(), lastFrame = 0;
+      let volume = Number(volumeSlider.value) / 100;
+      let audioContext = null;
+      const playerX = Array(8).fill(W / 2);
+      const palette = ['#ff668a', '#ffd34f', '#62d7bd', '#8b71f3', '#ff945e'];
+
+      function setPlayers(n) {
+        players = n;
+        document.querySelectorAll('[data-players]').forEach(button => {
+          const active = Number(button.dataset.players) === n;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        updateScore(); draw();
+      }
+      document.querySelectorAll('[data-players]').forEach(button => button.addEventListener('click', () => setPlayers(Number(button.dataset.players))));
+
+      function activePlayers() { return players + cpuCount; }
+      function competitorLabel(i) { return i < players ? `P${i + 1}` : `CPU ${i - players + 1}`; }
+      function updateScore() {
+        const count = activePlayers();
+        const labels = scores.slice(0, count).map((score, i) => `${competitorLabel(i)} ${score}`);
+        scoreDisplay.textContent = count === 1 ? scores[0] : labels.join(' · ');
+        scoreDisplay.setAttribute('aria-label', count === 1 ? `${scores[0]} caught` : `Scores: ${labels.join(', ')}`);
+      }
+      cpuCountSelect.addEventListener('change', () => { cpuCount = Number(cpuCountSelect.value); updateScore(); draw(); });
+      volumeSlider.addEventListener('input', () => {
+        volume = Number(volumeSlider.value) / 100;
+        volumeValue.value = `${volumeSlider.value}%`;
+        volumeValue.textContent = `${volumeSlider.value}%`;
+      });
+      function playTone(frequency, duration = .12, type = 'sine') {
+        if (!volume) return;
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+        try {
+          if (!audioContext) audioContext = new Audio();
+          if (audioContext.state === 'suspended') audioContext.resume();
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const now = audioContext.currentTime;
+          oscillator.type = type;
+          oscillator.frequency.setValueAtTime(frequency, now);
+          gain.gain.setValueAtTime(Math.max(.0001, volume * .12), now);
+          gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+          oscillator.connect(gain); gain.connect(audioContext.destination);
+          oscillator.start(now); oscillator.stop(now + duration);
+        } catch (_) { /* Audio is optional; the game still works without it. */ }
+      }
+      function catchFeedback() {
+        playTone(740, .11, 'triangle');
+        if ('vibrate' in navigator) navigator.vibrate(45);
+        stage.classList.remove('catch-feedback');
+        requestAnimationFrame(() => stage.classList.add('catch-feedback'));
+      }
+      function startGame() {
+        playTone(520, .16, 'sine');
+        scores = Array(8).fill(0); butterflies = []; remaining = 45; spawnClock = .35;
+        const count = activePlayers();
+        playerX.forEach((_, i) => playerX[i] = W * (i + 1) / (count + 1));
+        timeDisplay.textContent = remaining; updateScore();
+        overlay.hidden = true; running = true; lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+      startButton.addEventListener('click', startGame);
+      resetButton.addEventListener('click', () => {
+        running = false;
+        remaining = 45;
+        scores = Array(8).fill(0);
+        butterflies = [];
+        held.clear();
+        pointerDown = false;
+        playerX.forEach((_, i) => playerX[i] = W * (i + 1) / (activePlayers() + 1));
+        timeDisplay.textContent = remaining;
+        updateScore();
+        document.getElementById('dialogEmoji').textContent = '🦋';
+        document.getElementById('dialogTitle').textContent = 'Butterfly blast!';
+        document.getElementById('dialogText').textContent = 'Move your net and catch the butterflies. You have 45 seconds—ready?';
+        startButton.textContent = 'Start the chase';
+        overlay.hidden = false;
+        draw();
+      });
+      window.addEventListener('keydown', event => {
+        const key = event.key.toLowerCase();
+        if (['arrowleft', 'arrowright', ' '].includes(key)) event.preventDefault();
+        held.add(key);
+        if (!running && (key === 'enter' || key === ' ')) startGame();
+      });
+      window.addEventListener('keyup', event => held.delete(event.key.toLowerCase()));
+      window.addEventListener('blur', () => held.clear());
+
+      let pointerDown = false;
+      function movePointer(event) {
+        if (!pointerDown || !running) return;
+        const rect = canvas.getBoundingClientRect();
+        playerX[0] = Math.max(42, Math.min(W - 42, (event.clientX - rect.left) / rect.width * W));
+      }
+      canvas.addEventListener('pointerdown', event => { pointerDown = true; canvas.setPointerCapture(event.pointerId); movePointer(event); });
+      canvas.addEventListener('pointermove', movePointer);
+      canvas.addEventListener('pointerup', () => { pointerDown = false; });
+      canvas.addEventListener('pointercancel', () => { pointerDown = false; });
+
+      function spawnButterfly() {
+        const colorsIndex = Math.floor(Math.random() * palette.length);
+        butterflies.push({ x: 480 + Math.random() * 22, y: 315, vx: (Math.random() - .5) * 125, vy: -225 - Math.random() * 130, sway: Math.random() * 6.28, spin: Math.random() * 6.28, color: palette[colorsIndex], size: 17 + Math.random() * 7 });
+      }
+      function loop(now) {
+        if (!running) return;
+        const dt = Math.min((now - lastTime) / 1000, .04); lastTime = now;
+        remaining = Math.max(0, remaining - dt);
+        timeDisplay.textContent = Math.ceil(remaining);
+        spawnClock -= dt;
+        if (spawnClock <= 0) {
+          spawnButterfly();
+          if (Math.random() < .34) spawnButterfly();
+          spawnClock = .62 + Math.random() * .5;
+        }
+        const speed = 300 * dt;
+        playerKeys.slice(1, players).forEach((keys, index) => {
+          const i = index + 1;
+          if (keys.left.some(key => held.has(key))) playerX[i] -= speed;
+          if (keys.right.some(key => held.has(key))) playerX[i] += speed;
+          playerX[i] = Math.max(42, Math.min(W - 42, playerX[i]));
+        });
+        for (let cpu = 0; cpu < cpuCount; cpu++) {
+          const cpuIndex = players + cpu;
+          const target = butterflies.filter(b => b.y > 220 && b.y < 400)
+            .sort((a, b) => Math.abs(a.x - playerX[cpuIndex]) - Math.abs(b.x - playerX[cpuIndex]))[0];
+          if (target) {
+            const difference = target.x - playerX[cpuIndex];
+            playerX[cpuIndex] += Math.sign(difference) * Math.min(Math.abs(difference), 230 * dt);
+          }
+        }
+        butterflies.forEach(b => {
+          b.sway += dt * 4; b.spin += dt * 9;
+          b.x += (b.vx + Math.sin(b.sway) * 35) * dt;
+          b.y += b.vy * dt; b.vy += 260 * dt;
+          if (b.x < 20 || b.x > W - 20) b.vx *= -1;
+          if (b.vy > 0 && b.y > 385) {
+            let caughtBy = -1;
+            for (let i = 0; i < activePlayers(); i++) {
+              if (Math.abs(b.x - playerX[i]) < 47) { caughtBy = i; break; }
+            }
+            if (caughtBy >= 0) { scores[caughtBy]++; updateScore(); catchFeedback(); b.caught = true; }
+          }
+        });
+        butterflies = butterflies.filter(b => !b.caught && b.y < H + 30);
+        draw();
+        if (remaining <= 0) { finishGame(); return; }
+        requestAnimationFrame(loop);
+      }
+      function finishGame() {
+        running = false;
+        playTone(600, .28, 'triangle');
+        const count = activePlayers();
+        const finalScores = scores.slice(0, count);
+        const highest = Math.max(...finalScores);
+        const winners = finalScores.map((score, i) => score === highest ? (i < players ? `Player ${i + 1}` : `CPU ${i - players + 1}`) : null).filter(Boolean);
+        document.getElementById('dialogEmoji').textContent = count === 1 ? '🎉' : '🏆';
+        document.getElementById('dialogTitle').textContent = count === 1 ? 'Great catching!' : winners.length > 1 ? 'It’s a tie!' : `${winners[0]} wins!`;
+        document.getElementById('dialogText').textContent = count === 1 ? `You caught ${scores[0]} ${scores[0] === 1 ? 'butterfly' : 'butterflies'}! Ready for another round?` : `Final scores: ${finalScores.map((score, i) => `${competitorLabel(i)} ${score}`).join(' · ')}. Ready for a rematch?`;
+        startButton.textContent = 'Play again'; overlay.hidden = false;
+      }
+
+      function drawButterfly(b) {
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.sin(b.spin) * .2);
+        ctx.fillStyle = b.color;
+        ctx.beginPath(); ctx.ellipse(-8, -5, b.size * .48, b.size * .32, -.55, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(8, -5, b.size * .48, b.size * .32, .55, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-7, 8, b.size * .33, b.size * .24, .5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(7, 8, b.size * .33, b.size * .24, -.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#49415a'; ctx.beginPath(); ctx.ellipse(0, 1, 2.6, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#49415a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-1, -7); ctx.quadraticCurveTo(-8, -15, -10, -12); ctx.moveTo(1, -7); ctx.quadraticCurveTo(8, -15, 10, -12); ctx.stroke();
+        ctx.restore();
+      }
+      function drawElephant() {
+        ctx.save();
+        // Elephant body and head
+        ctx.fillStyle = '#8e91c9'; ctx.beginPath(); ctx.ellipse(446, 408, 72, 48, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a8a9d7'; ctx.beginPath(); ctx.arc(449, 361, 47, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#d2a7c6'; ctx.beginPath(); ctx.ellipse(411, 359, 19, 29, -.45, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f4d0df'; ctx.beginPath(); ctx.ellipse(411, 359, 10, 19, -.45, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(463, 352, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#30324d'; ctx.beginPath(); ctx.arc(466, 353, 4.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff94a7'; ctx.beginPath(); ctx.arc(481, 374, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7c7fba'; ctx.beginPath(); ctx.roundRect(405, 429, 24, 25, 7); ctx.roundRect(462, 429, 24, 25, 7); ctx.fill();
+        // Curled trunk, with a little puff at its tip
+        ctx.strokeStyle = '#a8a9d7'; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(480, 371); ctx.bezierCurveTo(518, 369, 514, 331, 493, 318); ctx.stroke();
+        ctx.fillStyle = '#777ab3'; ctx.beginPath(); ctx.ellipse(491, 314, 10, 6, -.3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      function draw() {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#bcecff'); sky.addColorStop(.75, '#e8f9ff'); sky.addColorStop(1, '#d2f0ca');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Soft clouds
+        ctx.fillStyle = '#ffffffb8';
+        [[125, 105, 45], [760, 128, 53], [300, 68, 33]].forEach(([x, y, r]) => {
+          ctx.beginPath(); ctx.arc(x, y, r * .55, 0, Math.PI * 2); ctx.arc(x + r * .45, y - r * .2, r * .62, 0, Math.PI * 2); ctx.arc(x + r, y, r * .48, 0, Math.PI * 2); ctx.fill();
+        });
+        // Distant hills and grass
+        ctx.fillStyle = '#a9dfa9'; ctx.beginPath(); ctx.moveTo(0, 414); ctx.quadraticCurveTo(190, 350, 370, 411); ctx.quadraticCurveTo(620, 350, 900, 405); ctx.lineTo(900, 500); ctx.lineTo(0, 500); ctx.fill();
+        ctx.fillStyle = '#8bcf91'; ctx.fillRect(0, 452, W, 48);
+        // Flowers
+        for (let x = 24; x < W; x += 53) {
+          if (x > 380 && x < 530) continue;
+          const y = 466 + (x % 3) * 8; ctx.strokeStyle = '#5eae72'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y + 13); ctx.lineTo(x, y); ctx.stroke();
+          ctx.fillStyle = x % 2 ? '#ffcf57' : '#ff83a1'; ctx.beginPath(); ctx.arc(x, y - 2, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        butterflies.forEach(drawButterfly);
+        drawElephant();
+        // Catchers
+        for (let i = 0; i < activePlayers(); i++) {
+          const x = playerX[i], y = 418;
+          ctx.save(); ctx.strokeStyle = colors[i]; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.fillStyle = `${colors[i]}26`;
+          ctx.beginPath(); ctx.ellipse(x, y, 30, 14, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x + 29, y); ctx.lineTo(x + 41, y + 33); ctx.stroke();
+          ctx.fillStyle = '#26304c'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+          const label = i >= players ? `CPU ${i - players + 1}` : players === 1 && cpuCount === 0 ? 'YOUR NET' : `P${i + 1}`;
+          ctx.fillText(`${label}  ${scores[i]}`, x, 479);
+          ctx.restore();
+        }
+        if (!running && overlay.hidden) { /* Keep the scene ready between rounds. */ }
+      }
+      setPlayers(1); draw();
+    })();
+  </script>
+</body>
+</html>

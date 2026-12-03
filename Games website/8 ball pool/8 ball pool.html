@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#091310" />
+  <title>Breakline — 8-Ball Pool</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Breakline home"><span class="brand-mark">8</span><span>BREAK<span class="brand-light">LINE</span><small>POOL CLUB</small></span></a>
+      <div class="top-actions">
+        <a class="btn exit-button" href="../Games.html">Exit</a>
+        <label class="volume-control" for="volume"><span aria-hidden="true">♪</span><input id="volume" type="range" min="0" max="100" value="65" aria-label="Sound volume"><output id="volumeValue" for="volume">65%</output></label>
+        <button class="icon-button" id="soundToggle" type="button" aria-label="Mute sound" aria-pressed="true" title="Mute sound">🔊</button>
+        <button class="icon-button" id="vibrationToggle" type="button" aria-label="Toggle vibration" aria-pressed="true" title="Vibration feedback">📳</button>
+        <button class="icon-button" id="creatorToggle" type="button" aria-label="Open creator mode" title="Creator mode">✦ <span class="creator-label">Creator</span></button>
+        <button class="icon-button" id="cheatToggle" type="button" aria-label="Open cheat controls" title="Cheat controls" hidden>🎱 <span class="creator-label">Cheats</span></button>
+        <button class="icon-button" id="settingsToggle" type="button" aria-label="Open settings" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <section class="game-layout" aria-label="8-ball pool game">
+      <div class="game-column">
+        <div class="scorebar">
+          <div class="player-card active" id="playerOne"><span class="player-dot dot-one"></span><div><small>PLAYER 1</small><strong id="nameOne">You</strong></div><span class="group-badge" id="groupOne"></span></div>
+          <div class="match-status"><span class="status-light"></span><strong id="statusText">READY TO BREAK</strong><small id="subStatus">Choose a mode to start</small><small class="turn-clock" id="turnClock">20s</small></div>
+          <div class="player-card right" id="playerTwo"><span class="group-badge" id="groupTwo"></span><div><small id="playerTwoLabel">PLAYER 2</small><strong id="nameTwo">CPU</strong></div><span class="player-dot dot-two"></span></div>
+        </div>
+        <div class="table-frame">
+          <div class="table-glow"></div>
+          <canvas id="table" width="1000" height="600" aria-label="Pool table. Point or drag to aim; hold and release to shoot."></canvas>
+          <div class="table-corner corner-tl"></div><div class="table-corner corner-tr"></div><div class="table-corner corner-bl"></div><div class="table-corner corner-br"></div>
+          <div class="power-wrap" aria-live="polite"><span>SHOT POWER</span><div class="power-track"><div id="powerFill"></div></div><strong id="powerValue">0%</strong></div>
+          <div class="ball-hand-hint" id="ballHandHint">BALL IN HAND · TAP TO PLACE CUE BALL</div>
+          <div class="intro-card" id="introCard">
+            <div class="intro-kicker"><span></span> THE TABLE IS YOURS <span></span></div>
+            <div class="intro-eight">8</div>
+            <h1>MAKE YOUR<br><em>BREAK.</em></h1>
+            <p>A little precision. A lot of nerve.</p>
+            <button class="primary-button" id="startButton" type="button">START PLAYING <span>→</span></button>
+            <div class="intro-foot">AIM · CHARGE · CLEAR THE TABLE</div>
+          </div>
+          <div class="toast" id="toast" role="status"></div>
+        </div>
+        <div class="controls-row">
+          <div class="control-hint"><span class="mouse-icon">⌖</span><span><strong>AIM</strong> point or drag <i>·</i> <strong>SHOOT</strong> hold & release</span></div>
+          <button class="secondary-button" id="newGameButton" type="button">↻ <span>NEW GAME</span></button>
+        </div>
+        <div class="shot-options">
+          <label class="shot-select">8-BALL POCKET<select id="targetPocket" aria-label="Called pocket for the 8-ball"><option value="auto">AUTO</option><option value="0">TOP LEFT</option><option value="1">TOP CENTER</option><option value="2">TOP RIGHT</option><option value="3">BOTTOM LEFT</option><option value="4">BOTTOM CENTER</option><option value="5">BOTTOM RIGHT</option></select></label>
+          <label class="spin-control">BALL SPIN <span id="spinValue">CENTER</span><input id="spinSlider" type="range" min="-100" max="100" value="0" aria-label="Cue ball spin"></label>
+        </div>
+        <div class="power-mobile"><label for="powerSlider">SHOT POWER</label><input id="powerSlider" type="range" min="10" max="100" value="65"><span id="mobilePower">65%</span></div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel-heading"><span class="eyebrow">MATCH SETUP</span><span class="live-pill"><i></i> LIVE TABLE</span></div>
+        <div class="mode-tabs" role="group" aria-label="Game mode"><button class="mode-tab selected" data-mode="cpu" type="button">VS COMPUTER</button><button class="mode-tab" data-mode="local" type="button">2 PLAYERS</button></div>
+        <div class="difficulty-block" id="difficultyBlock"><label for="difficulty">AI DIFFICULTY</label><select id="difficulty"><option value="easy">Easy · casual</option><option value="medium" selected>Medium · focused</option><option value="hard">Hard · sharp shooter</option></select></div>
+        <div class="divider"></div>
+        <div class="rules-card"><div class="rules-title"><span>✧</span> HOW TO PLAY</div><p>Sink your group, then legally pocket the <b>8-ball</b> to win.</p><ul><li>The table stays open after the break; the next legal pot assigns solids or stripes.</li><li>Scratch, miss the first hit, or hit the wrong group? Your opponent gets ball-in-hand.</li><li>Pot the 8 early or scratch on it and you lose.</li></ul></div>
+        <div class="turn-note"><span class="turn-icon">◎</span><div><strong>YOUR TURN, YOUR SHOT</strong><small>Drag on the table to aim. Hold to charge your cue.</small></div></div>
+        <button class="rules-button" id="rulesButton" type="button">FULL RULES <span>↗</span></button>
+        <section class="minigames-card" aria-label="Mini games">
+          <div class="minigames-heading"><span>CLUB MINI GAMES</span><strong>FREE TO PLAY</strong></div>
+          <p>Take a break from the table and try your luck.</p>
+          <button class="minigame-launch" id="openMiniGames" type="button">PLAY MINI GAMES <span>→</span></button>
+        </section>
+        <section class="shop-card"><div class="minigames-heading"><span>CLUB SHOP</span><strong>CUE PACK</strong></div><p>Unlock free cue finishes and table looks, or buy the cheat pack with club credits.</p><button class="minigame-launch" id="openShop" type="button">OPEN SHOP <span>→</span></button></section>
+        <div class="side-footer"><span>BREAKLINE CLUB</span><span>01 / 08</span></div>
+      </aside>
+    </section>
+    <footer class="page-footer"><span>MADE FOR THE LOVE OF THE GAME</span><span>DESKTOP & MOBILE READY</span></footer>
+  </main>
+
+  <div class="modal-backdrop" id="rulesModal" hidden>
+    <section class="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rulesHeading">
+      <button class="modal-close" id="closeRules" aria-label="Close rules">×</button>
+      <span class="eyebrow">THE QUICK GUIDE</span><h2 id="rulesHeading">Eight-ball rules</h2>
+      <p>Break the rack. After the break, the table stays open until a player legally pockets a called group. That player continues with solids (1–7) or stripes (9–15).</p>
+      <p>You have 20 seconds to shoot or place the cue ball. On each shot, hit your own group first and then pocket a ball or drive any ball to a rail. If you miss, scratch, hit the wrong group first, run out of time, or fail to contact a rail after a hit, the other player gets ball-in-hand.</p>
+      <p>Clear your group before shooting the 8. Pocketing the 8 before then, scratching while pocketing it, or potting it in a different called pocket loses the game. Select a pocket or use AUTO to accept any pocket.</p>
+      <button class="primary-button modal-done" id="doneRules" type="button">GOT IT</button>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="creatorModal" hidden>
+    <section class="rules-modal creator-modal" role="dialog" aria-modal="true" aria-labelledby="creatorHeading">
+      <button class="modal-close" id="closeCreator" aria-label="Close creator mode">×</button>
+      <span class="eyebrow">MAKE IT YOUR TABLE</span><h2 id="creatorHeading">Creator mode</h2>
+      <p>Choose the cloth and rail colors. Your look is saved on this device.</p>
+      <p class="creator-note">The snooker palette changes the table’s look only; the game still uses 8-ball rules.</p>
+      <label class="color-row">TABLE PALETTE <select id="tablePalette"><option value="custom">Custom</option><option value="snooker">Snooker style</option></select></label>
+      <label class="color-row">TABLE CLOTH <input id="clothColor" type="color" value="#126b4d"></label>
+      <label class="color-row">RAIL FINISH <input id="railColor" type="color" value="#583b2b"></label>
+      <label class="color-row">CUE BALL <input id="cueBallColor" type="color" value="#f4f1df"></label>
+      <button class="primary-button modal-done" id="saveCreator" type="button">SAVE TABLE</button>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <section class="rules-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+      <button class="modal-close" id="closeSettings" aria-label="Close settings">×</button><span class="eyebrow">YOUR PREFERENCES</span><h2 id="settingsHeading">Game settings</h2>
+      <label class="settings-row">GAME SPEED<select id="gameSpeed"><option value="fast">Very fast</option><option value="quick">Fast</option><option value="medium" selected>Medium</option></select></label>
+      <p>Game speed changes how quickly balls roll. Sound and vibration controls are always available in the top bar.</p>
+      <button class="primary-button modal-done" id="saveSettings" type="button">SAVE SETTINGS</button>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="shopModal" hidden>
+    <section class="rules-modal shop-modal" role="dialog" aria-modal="true" aria-labelledby="shopHeading">
+      <button class="modal-close" id="closeShop" aria-label="Close shop">×</button><span class="eyebrow">BREAKLINE CLUB</span><h2 id="shopHeading">Club shop</h2>
+      <p>Cues and table looks are free. The cheat pack costs 3,500 club credits.</p>
+      <p class="shop-wallet">CLUB CREDITS: <strong id="shopCredits">3,500</strong></p>
+      <div class="shop-items" id="shopItems"></div>
+      <p class="shop-feedback" id="shopFeedback" aria-live="polite">Choose an item to unlock it.</p>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="cheatModal" hidden>
+    <section class="rules-modal" role="dialog" aria-modal="true" aria-labelledby="cheatHeading">
+      <button class="modal-close" id="closeCheats" type="button" aria-label="Close cheat controls">×</button>
+      <span class="eyebrow">CHEAT PACK</span><h2 id="cheatHeading">Table controls</h2>
+      <label class="cheat-power"><input id="cheatPowerEnabled" type="checkbox"> OVERRIDE SHOT POWER</label>
+      <label class="cheat-power" for="cheatPower">SHOT POWER (0–10,000) <input id="cheatPower" type="number" min="0" max="10000" step="1" value="5000"></label>
+      <p>Power overrides charging, is scaled to the table’s safe speed range, and applies to human shots only. The shot power meter shows the scaled value. Settings sync across tabs on this device.</p>
+      <div class="cheat-actions"><button id="cheatNextTurn" type="button">FOUL TURN</button><button id="cheatWin" type="button">WIN</button><button id="cheatLose" type="button">LOSE</button></div>
+      <p>Foul Turn ends the current turn and gives your opponent ball-in-hand. Win and lose apply to Player 1. Start a game before using these controls.</p>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="miniGamesModal" hidden>
+    <section class="rules-modal minigames-modal" role="dialog" aria-modal="true" aria-labelledby="miniGamesHeading">
+      <button class="modal-close" id="closeMiniGames" aria-label="Close mini games">×</button>
+      <span class="eyebrow">BREAKLINE CLUB</span><h2 id="miniGamesHeading">Mini games</h2>
+      <div class="mini-wallet"><span>ALL MINI GAMES ARE FREE TO PLAY</span></div>
+      <div class="mini-tabs" role="tablist" aria-label="Choose a mini game">
+        <button class="mini-tab selected" data-mini="spin" role="tab" aria-selected="true" type="button">SPIN & WIN</button>
+        <button class="mini-tab" data-mini="scratch" role="tab" aria-selected="false" type="button">SCRATCH</button>
+        <button class="mini-tab" data-mini="lucky" role="tab" aria-selected="false" type="button">LUCKY SHOT</button>
+      </div>
+      <div class="mini-view" id="spinView">
+        <p>Spin the wheel as often as you like, just for fun.</p>
+        <div class="prize-wheel" id="prizeWheel" aria-label="Fun wheel"><span>STAR</span><span>LUCKY</span><span>CLUB</span><span>SHOT</span><span>BREAK</span><span>POOL</span><span>SUPER</span><span>8 BALL</span></div>
+        <button class="primary-button mini-action" id="spinButton" type="button">SPIN THE WHEEL</button>
+        <div class="mini-result" id="spinResult" aria-live="polite">Spin whenever you like.</div>
+      </div>
+      <div class="mini-view" id="scratchView" hidden>
+        <p>Reveal three cards and see if they match.</p>
+        <div class="scratch-cards" id="scratchCards"><button type="button" aria-label="Reveal card 1">?</button><button type="button" aria-label="Reveal card 2">?</button><button type="button" aria-label="Reveal card 3">?</button></div>
+        <button class="primary-button mini-action" id="scratchButton" type="button">PLAY FREE</button>
+        <div class="mini-result" id="scratchResult" aria-live="polite">Start a free round to reveal the cards.</div>
+      </div>
+      <div class="mini-view" id="luckyView" hidden>
+        <p>Set your shot power and send the cue ball toward the target.</p>
+        <div class="lucky-table" id="luckyTable" aria-label="Lucky Shot target"><div class="target-ring ring-gray"><span>GRAY</span></div><div class="target-ring ring-blue"><span>BLUE</span></div><div class="target-ring ring-red"><span>RED</span></div><div class="target-ring ring-gold"><span>GOLD</span></div><div class="lucky-ball" id="luckyBall"></div></div>
+        <label class="lucky-power" for="luckyPower">SHOT POWER <span id="luckyPowerValue">65%</span></label><input id="luckyPower" type="range" min="10" max="100" value="65">
+        <button class="primary-button mini-action" id="luckyShotButton" type="button">TAKE LUCKY SHOT</button>
+        <div class="mini-result" id="luckyResult" aria-live="polite">The center is worth the most. Aim for gold!</div>
+      </div>
+      <p class="mini-disclaimer">Play as often as you like, for free.</p>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
