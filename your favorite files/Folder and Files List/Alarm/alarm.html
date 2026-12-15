@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#eef4ff" />
-  <title>Alarm Clock</title>
-  <style>
+  <head>
+
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,
+      initial-scale=1.0">
+    <meta name="theme-color" content="#eef4ff">
+    <title>Alarm Clock</title>
+    <style>
     :root {
       color-scheme: light;
       --page: #edf3ff;
@@ -197,81 +200,74 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
-</head>
-<body class="theme-blue">
-  <main class="app-card">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">Your personal timekeeper</p>
-        <h1>Alarm Clock</h1>
-        <p class="intro">A little more time, right on schedule.</p>
-      </div>
-      <div class="theme-control">
-        <label class="field-label" for="themeSelect">Color theme</label>
-        <select id="themeSelect">
-          <option value="blue">Ocean blue</option>
-          <option value="green">Fresh green</option>
-          <option value="purple">Soft purple</option>
-          <option value="orange">Warm orange</option>
-          <option value="sky">Sky blue</option>
-          <option value="vanilla">Vanilla</option>
-          <option value="rose">Rose</option>
-          <option value="mint">Mint</option>
-        </select>
-      </div>
-    </header>
-
-    <section class="clock-panel" aria-label="Current time">
-      <div class="clock" id="clock" aria-live="off">00:00:00</div>
-      <div class="clock-date" id="clockDate"></div>
-    </section>
-
-    <section aria-labelledby="alarmHeading">
-      <h2 class="section-heading" id="alarmHeading">Set an alarm</h2>
-      <div class="alarm-panel">
-        <div class="format-row">
-          <label class="field-label" for="formatSelect">Time format</label>
-          <select id="formatSelect">
-            <option value="12" selected>12-hour</option>
-            <option value="24">24-hour</option>
+  </head>
+  <body class="theme-blue">
+    <main class="app-card">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Your personal timekeeper</p>
+          <h1>Alarm Clock</h1>
+          <p class="intro">A little more time, right on schedule.</p>
+        </div>
+        <div class="theme-control"> <label class="field-label"
+            for="themeSelect">Color theme</label>
+          <select id="themeSelect">
+            <option value="blue" selected="selected">Ocean blue</option>
+            <option value="green">Fresh green</option>
+            <option value="purple">Soft purple</option>
+            <option value="orange">Warm orange</option>
+            <option value="sky">Sky blue</option>
+            <option value="vanilla">Vanilla</option>
+            <option value="rose">Rose</option>
+            <option value="mint">Mint</option>
           </select>
         </div>
-
-        <div class="time-fields" id="timeFields">
-          <div>
-            <label class="field-label" for="hourSelect">Hour</label>
-            <select id="hourSelect" aria-label="Alarm hour"></select>
-          </div>
-          <div>
-            <label class="field-label" for="minuteSelect">Minute</label>
-            <select id="minuteSelect" aria-label="Alarm minute"></select>
-          </div>
-          <div class="ampm-field">
-            <label class="field-label" for="ampmSelect">AM / PM</label>
-            <select id="ampmSelect">
-              <option value="AM">AM</option>
-              <option value="PM">PM</option>
+      </header>
+      <section class="clock-panel" aria-label="Current time">
+        <div class="clock" id="clock" aria-live="off">00:00:00</div>
+        <div class="clock-date" id="clockDate"></div>
+      </section>
+      <section aria-labelledby="alarmHeading">
+        <h2 class="section-heading" id="alarmHeading">Set an alarm</h2>
+        <div class="alarm-panel">
+          <div class="format-row"> <label class="field-label"
+              for="formatSelect">Time format</label>
+            <select id="formatSelect">
+              <option value="12" selected="selected">12-hour</option>
+              <option value="24">24-hour</option>
             </select>
           </div>
+          <div class="time-fields" id="timeFields">
+            <div> <label class="field-label" for="hourSelect">Hour</label>
+              <select id="hourSelect" aria-label="Alarm hour">
+              </select>
+            </div>
+            <div> <label class="field-label" for="minuteSelect">Minute</label>
+              <select id="minuteSelect" aria-label="Alarm minute">
+              </select>
+            </div>
+            <div class="ampm-field"> <label class="field-label"
+                for="ampmSelect">AM / PM</label>
+              <select id="ampmSelect">
+                <option value="AM" selected="selected">AM</option>
+                <option value="PM">PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions"> <button id="setAlarmBtn" type="button">Set
+              alarm</button> <button id="stopAlarmBtn"
+              class="secondary" type="button" disabled="disabled">Cancel
+              alarm</button> </div>
+          <div class="status" id="alarmMsg" role="status"
+            aria-live="polite"></div>
         </div>
-
-        <div class="actions">
-          <button id="setAlarmBtn" type="button">Set alarm</button>
-          <button id="stopAlarmBtn" class="secondary" type="button" disabled>Cancel alarm</button>
-        </div>
-        <div class="status" id="alarmMsg" role="status" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <!-- Exit link -->
-    <a id="exit" class="exit-link" href="../../your%20favorite.html">Exit</a>
-  </main>
-
-  <audio id="alarmSound" loop preload="none">
-    <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" type="audio/ogg" />
-  </audio>
-
-  <script>
+      </section>
+      <!-- Exit link --> <a id="exit" class="exit-link"
+        href="../Folder%20and%20Files%20List.html">Exit</a> </main>
+    <audio id="alarmSound" loop="" preload="none"> <source
+        src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"
+        type="audio/ogg"> </audio>
+    <script>
     const clock = document.getElementById('clock');
     const clockDate = document.getElementById('clockDate');
     const hourSelect = document.getElementById('hourSelect');
@@ -383,5 +379,5 @@
       document.body.className = `theme-${themeSelect.value}`;
     });
   </script>
-</body>
+  </body>
 </html>

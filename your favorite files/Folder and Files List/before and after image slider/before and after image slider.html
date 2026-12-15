@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Before and After Image Slider</title>
-<style>
+  <head>
+
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,
+      initial-scale=1.0">
+    <title>Before and After Image Slider</title>
+    <style>
   * {
     box-sizing: border-box;
   }
@@ -176,28 +179,28 @@
     }
   }
 </style>
-</head>
-<body>
-
-<header>
-  <h1>Before and After Slider</h1>
-</header>
-
-<!-- Exit link -->
-<a id="exit" href="../../your%20favorite.html">Exit</a>
-
-<!-- Slider Container -->
-<div class="slider-container" id="slider">
-  <div class="image-wrapper">
-    <img src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Before%20and%20After%20Slider/christopher%20avatar.jpg" alt="Before image" draggable="false" />
-    <img src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Before%20and%20After%20Slider/before.jpg" alt="After image" class="after-image" id="afterImage" draggable="false" />
-  </div>
-  <div class="slider" id="sliderHandle" aria-hidden="true"></div>
-  <div class="handle" id="handleCircle" role="slider" tabindex="0" aria-label="Before and after comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
-</div>
-<p class="image-size-note">Recommended image size: 1600 × 1000 px</p>
-
-<script>
+  </head>
+  <body>
+    <header>
+      <h1>Before and After Slider</h1>
+    </header>
+    <!-- Exit link -->
+    <a id="exit" href="../Folder%20and%20Files%20List.html">Exit</a>
+    <!-- Slider Container -->
+    <div class="slider-container" id="slider">
+      <div class="image-wrapper"> <img
+src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Before%20and%20After%20Slider/christopher%20avatar.jpg"
+          alt="Before image" draggable="false"> <img
+src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/Before%20and%20After%20Slider/before.jpg"
+          alt="After image" class="after-image" id="afterImage"
+          draggable="false"> </div>
+      <div class="slider" id="sliderHandle" aria-hidden="true"></div>
+      <div class="handle" id="handleCircle" role="slider" tabindex="0"
+        aria-label="Before and after comparison" aria-valuemin="0"
+        aria-valuemax="100" aria-valuenow="50"></div>
+    </div>
+    <p class="image-size-note">Recommended image size: 1600 × 1000 px</p>
+    <script>
   const slider = document.getElementById('slider');
   const afterImage = document.getElementById('afterImage');
   const handle = document.getElementById('sliderHandle');
@@ -264,6 +267,5 @@
   window.addEventListener('resize', () => setPosition(currentPercent));
   window.addEventListener('load', () => setPosition(currentPercent));
 </script>
-
-</body>
+  </body>
 </html>

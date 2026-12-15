@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101522" />
+
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,
+      initial-scale=1.0">
+    <meta name="theme-color" content="#101522">
     <title>Digital Clock</title>
     <style>
       :root {
@@ -269,18 +272,17 @@
       <p class="eyebrow">Your local time</p>
       <h1>Digital Clock</h1>
       <p class="date" id="date"></p>
-
-      <section class="time-panel" aria-label="Current time">
-        <time id="clock" aria-label="Current time">00:00:00</time>
-        <span id="period" aria-hidden="true"></span>
-      </section>
-
-      <div class="controls" aria-label="Clock controls">
-        <button class="primary" id="formatButton" type="button" aria-pressed="false">Switch to 12-hour</button>
-        <button id="themeButton" type="button" aria-pressed="false">Light theme</button>
-        <label class="visually-hidden" for="accentColor">Accent color</label>
+      <section class="time-panel" aria-label="Current time"> <time
+          id="clock" aria-label="Current time">00:00:00</time> <span
+          id="period" aria-hidden="true"></span> </section>
+      <div class="controls" aria-label="Clock controls"> <button
+          class="primary" id="formatButton" type="button"
+          aria-pressed="false">Switch to 12-hour</button> <button
+          id="themeButton" type="button" aria-pressed="false">Light
+          theme</button> <label class="visually-hidden"
+          for="accentColor">Accent color</label>
         <select id="accentColor" aria-label="Accent color">
-          <option value="#6252da">Purple</option>
+          <option value="#6252da" selected="selected">Purple</option>
           <option value="#2563eb">Blue</option>
           <option value="#0f766e">Teal</option>
           <option value="#be123c">Rose</option>
@@ -288,11 +290,10 @@
           <option value="#4d7c0f">Green</option>
         </select>
         <button id="fullscreenButton" type="button">Enter fullscreen</button>
-        <a class="exit-btn" href="../../your%20favorite.html">Exit</a>
+        <a class="exit-btn" href="../Folder%20and%20Files%20List.html">Exit</a>
       </div>
       <p class="hint">Showing the time on this device</p>
     </main>
-
     <script>
       const clock = document.getElementById('clock');
       const dateDisplay = document.getElementById('date');

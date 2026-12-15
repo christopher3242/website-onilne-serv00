@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title> Android test Ultimate Diagnostics Pro V3</title>
+  <head>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<style>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,
+      initial-scale=1.0">
+    <title> Android test Ultimate Diagnostics Pro V3</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
 body {
   margin:0;
   font-family: Arial;
@@ -77,69 +78,56 @@ canvas {
   opacity:0.8;
 }
 </style>
-</head>
-
-<body>
-
-<h1>🔥 Diagnostics Pro V3 Android  Test </h1>
-<a href="../../your%20favorite.html" class="exit">exit</a>
-<div class="container">
-
-<!-- DEVICE -->
-<div class="section">
-<h2>📱 Device Core Info</h2>
-<p>User Agent: <span id="ua"></span></p>
-<p>Platform: <span id="platform"></span></p>
-<p>Language: <span id="lang"></span></p>
-<p>Cores: <span id="cores"></span></p>
-<p>RAM: <span id="ram"></span></p>
-</div>
-
-<!-- CHARTS -->
-<div class="section">
-<h2>📊 Live System Graphs</h2>
-<canvas id="cpuChart"></canvas>
-<canvas id="batteryChart"></canvas>
-</div>
-
-<!-- PERFORMANCE -->
-<div class="section">
-<h2>⚡ Performance Benchmarks</h2>
-
-<button onclick="cpuTest()">Run CPU Benchmark</button>
-<p id="cpuOut"></p>
-
-<button onclick="gpuTest()">Run GPU Benchmark</button>
-<p id="gpuOut"></p>
-
-<button onclick="netTest()">Network Speed Test</button>
-<p id="netOut"></p>
-</div>
-
-<!-- GPS -->
-<div class="section">
-<h2>📍 Location Services</h2>
-<button onclick="gps()">Get Location</button>
-<p id="gpsOut"></p>
-<a id="map" target="_blank"></a>
-</div>
-
-<!-- SENSORS -->
-<div class="section">
-<h2>📡 Live Sensors</h2>
-<p>Accelerometer: <span id="acc"></span></p>
-<p>Gyroscope: <span id="gyro"></span></p>
-</div>
-
-<!-- BATTERY -->
-<div class="section">
-<h2>🔋 Battery Monitor</h2>
-<p>Status: <span id="bat"></span></p>
-</div>
-
-</div>
-
-<script>
+  </head>
+  <body>
+    <h1>🔥 Diagnostics Pro V3 Android Test </h1>
+    <a href="../Folder%20and%20Files%20List.html" class="exit">exit</a>
+    <div class="container">
+      <!-- DEVICE -->
+      <div class="section">
+        <h2>📱 Device Core Info</h2>
+        <p>User Agent: <span id="ua"></span></p>
+        <p>Platform: <span id="platform"></span></p>
+        <p>Language: <span id="lang"></span></p>
+        <p>Cores: <span id="cores"></span></p>
+        <p>RAM: <span id="ram"></span></p>
+      </div>
+      <!-- CHARTS -->
+      <div class="section">
+        <h2>📊 Live System Graphs</h2>
+        <canvas id="cpuChart"></canvas>
+        <canvas id="batteryChart"></canvas>
+      </div>
+      <!-- PERFORMANCE -->
+      <div class="section">
+        <h2>⚡ Performance Benchmarks</h2>
+        <button onclick="cpuTest()">Run CPU Benchmark</button>
+        <p id="cpuOut"></p>
+        <button onclick="gpuTest()">Run GPU Benchmark</button>
+        <p id="gpuOut"></p>
+        <button onclick="netTest()">Network Speed Test</button>
+        <p id="netOut"></p>
+      </div>
+      <!-- GPS -->
+      <div class="section">
+        <h2>📍 Location Services</h2>
+        <button onclick="gps()">Get Location</button>
+        <p id="gpsOut"></p>
+        <a id="map" target="_blank"></a>
+      </div>
+      <!-- SENSORS -->
+      <div class="section">
+        <h2>📡 Live Sensors</h2>
+        <p>Accelerometer: <span id="acc"></span></p>
+        <p>Gyroscope: <span id="gyro"></span></p>
+      </div>
+      <!-- BATTERY -->
+      <div class="section">
+        <h2>🔋 Battery Monitor</h2>
+        <p>Status: <span id="bat"></span></p>
+      </div>
+    </div>
+    <script>
 
 // ================= DEVICE INFO =================
 const $ = id => document.getElementById(id);
@@ -247,6 +235,5 @@ window.addEventListener("deviceorientation", e=>{
 });
 
 </script>
-
-</body>
+  </body>
 </html>

@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#f6c94f" />
-<title>Happy Birthday!</title>
-<style>
+  <head>
+
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,
+      initial-scale=1.0">
+    <meta name="theme-color" content="#f6c94f">
+    <title>Happy Birthday!</title>
+    <style>
   :root {
     color-scheme: light;
     --ink: #493516;
@@ -232,43 +235,36 @@
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
   }
 </style>
-</head>
-<body>
-<main class="birthday-card">
-  <p class="eyebrow">✨ A special day to celebrate ✨</p>
-  <h1>Happy Birthday!</h1>
-  <p class="subtitle">Wishing you a day filled with joy, laughter, and all the happiness you deserve.</p>
-
-  <div class="cake-frame">
-    <img src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/birthday/birthdaycake" alt="A birthday cake" />
-  </div>
-
-  <section class="details" aria-label="Birthday details">
-    <div class="detail">
-      <span class="detail-label">Today</span>
-      <span class="detail-value" id="current-date">Loading date…</span>
-    </div>
-    <div class="detail">
-      <span class="detail-label">Birthday</span>
-      <span class="detail-value" id="birthday-info">Loading birthday…</span>
-    </div>
-  </section>
-
-  <div id="countdown" aria-live="polite">
-    <span class="countdown-label">Countdown to your next birthday</span>
-    <span id="timer">Loading…</span>
-  </div>
-
-  <div class="actions">
-    <button class="button" id="celebrate-button" type="button" onclick="playSound()">🎉 Celebrate!</button>
-    <a class="button" id="exit-button" href="../../your%20favorite.html">← Back</a>
-  </div>
-</main>
-
-<canvas id="confetti" aria-hidden="true"></canvas>
-<audio id="birthday-audio" src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/birthday/happy-birthday-258264.mp3"></audio>
-
-<script>
+  </head>
+  <body>
+    <main class="birthday-card">
+      <p class="eyebrow">✨ A special day to celebrate ✨</p>
+      <h1>Happy Birthday!</h1>
+      <p class="subtitle">Wishing you a day filled with joy, laughter,
+        and all the happiness you deserve.</p>
+      <div class="cake-frame"> <img
+src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/birthday/birthdaycake"
+          alt="A birthday cake"> </div>
+      <section class="details" aria-label="Birthday details">
+        <div class="detail"> <span class="detail-label">Today</span> <span
+            class="detail-value" id="current-date">Loading date…</span>
+        </div>
+        <div class="detail"> <span class="detail-label">Birthday</span>
+          <span class="detail-value" id="birthday-info">Loading
+            birthday…</span> </div>
+      </section>
+      <div id="countdown" aria-live="polite"> <span
+          class="countdown-label">Countdown to your next birthday</span>
+        <span id="timer">Loading…</span> </div>
+      <div class="actions"> <button class="button"
+          id="celebrate-button" type="button" onclick="playSound()">🎉
+          Celebrate!</button> <a class="button" id="exit-button"
+          href="../Folder%20and%20Files%20List.html">← Back</a> </div>
+    </main>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <audio id="birthday-audio"
+src="https://file.garden/Zyu3f9V1JUxg3Fw-/webiste%20%20onilne%20(Github)/birthday/happy-birthday-258264.mp3"></audio>
+    <script>
   // Birthday: 6 December 2003 (DD/MM/YYYY interpretation of 06/12/2003).
   const currentDateElement = document.getElementById('current-date');
   const options = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -367,5 +363,5 @@
     drawConfetti();
   }
 </script>
-</body>
+  </body>
 </html>

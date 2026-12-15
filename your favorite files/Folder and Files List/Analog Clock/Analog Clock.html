@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analog and Digital Clock</title>
-  <style>
+  <head>
+
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,
+      initial-scale=1.0">
+    <title>Analog and Digital Clock</title>
+    <style>
     * {
       box-sizing: border-box;
     }
@@ -261,62 +264,53 @@
       }
     }
   </style>
-</head>
-<body>
-  <h1>Analog Clock</h1>
-
-  <section class="clock-face" id="analogClock" role="img" aria-label="Analog clock" hidden>
-    <span class="mark major" style="--angle: 0deg"></span>
-    <span class="mark" style="--angle: 30deg"></span>
-    <span class="mark" style="--angle: 60deg"></span>
-    <span class="mark major" style="--angle: 90deg"></span>
-    <span class="mark" style="--angle: 120deg"></span>
-    <span class="mark" style="--angle: 150deg"></span>
-    <span class="mark major" style="--angle: 180deg"></span>
-    <span class="mark" style="--angle: 210deg"></span>
-    <span class="mark" style="--angle: 240deg"></span>
-    <span class="mark major" style="--angle: 270deg"></span>
-    <span class="mark" style="--angle: 300deg"></span>
-    <span class="mark" style="--angle: 330deg"></span>
-    <span class="numeral numeral-12">12</span>
-    <span class="numeral numeral-3">3</span>
-    <span class="numeral numeral-6">6</span>
-    <span class="numeral numeral-9">9</span>
-    <span class="hand hour-hand" id="hourHand"></span>
-    <span class="hand minute-hand" id="minuteHand"></span>
-    <span class="hand second-hand" id="secondHand"></span>
-  </section>
-
-  <section class="digital-clock" id="digitalClock" aria-label="Digital clock">
-    <div class="date">
-      <span id="day">Day</span>, <span id="month">Month</span>
-      <span id="dateNumber">00</span>, <span id="year">Year</span>
+  </head>
+  <body>
+    <h1>Analog Clock</h1>
+    <section class="clock-face" id="analogClock" role="img"
+      aria-label="Analog clock" hidden=""> <span class="mark major"
+        style="--angle: 0deg"></span> <span class="mark"
+        style="--angle: 30deg"></span> <span class="mark"
+        style="--angle: 60deg"></span> <span class="mark major"
+        style="--angle: 90deg"></span> <span class="mark"
+        style="--angle: 120deg"></span> <span class="mark"
+        style="--angle: 150deg"></span> <span class="mark major"
+        style="--angle: 180deg"></span> <span class="mark"
+        style="--angle: 210deg"></span> <span class="mark"
+        style="--angle: 240deg"></span> <span class="mark major"
+        style="--angle: 270deg"></span> <span class="mark"
+        style="--angle: 300deg"></span> <span class="mark"
+        style="--angle: 330deg"></span> <span class="numeral
+        numeral-12">12</span> <span class="numeral numeral-3">3</span>
+      <span class="numeral numeral-6">6</span> <span class="numeral
+        numeral-9">9</span> <span class="hand hour-hand" id="hourHand"></span>
+      <span class="hand minute-hand" id="minuteHand"></span> <span
+        class="hand second-hand" id="secondHand"></span> </section>
+    <section class="digital-clock" id="digitalClock" aria-label="Digital
+      clock">
+      <div class="date"> <span id="day">Day</span>, <span id="month">Month</span>
+        <span id="dateNumber">00</span>, <span id="year">Year</span> </div>
+      <div class="time" aria-live="off"> <span id="hour">00</span>:<span
+          id="minute">00</span>:<span id="second">00</span> <span
+          class="period" id="period">AM</span> </div>
+    </section>
+    <div class="controls" aria-label="Clock display options"> <button
+        class="analog-button" type="button" aria-pressed="false">Analog
+        clock</button> <button class="digital-button" type="button"
+        aria-pressed="true">Digital clock</button> <button
+        class="format-button" type="button" aria-pressed="false">Use
+        24-hour time</button> <button class="save-button" type="button">Save
+        settings</button> <button class="load-button" type="button">Load
+        settings</button> <label class="color-control"
+        for="accentColor"> Accent color <input id="accentColor"
+          value="#2e8b57" aria-label="Choose clock accent color"
+          type="color"> <output id="rgbValue" for="accentColor">RGB
+          (46, 139, 87)</output> </label> <span id="settingsStatus"
+        role="status" aria-live="polite"></span> </div>
+    <div class="exit-container"> <a
+        href="../Folder%20and%20Files%20List.html" class="exit-link">Exit</a>
     </div>
-    <div class="time" aria-live="off">
-      <span id="hour">00</span>:<span id="minute">00</span>:<span id="second">00</span>
-      <span class="period" id="period">AM</span>
-    </div>
-  </section>
-
-  <div class="controls" aria-label="Clock display options">
-    <button class="analog-button" type="button" aria-pressed="false">Analog clock</button>
-    <button class="digital-button" type="button" aria-pressed="true">Digital clock</button>
-    <button class="format-button" type="button" aria-pressed="false">Use 24-hour time</button>
-    <button class="save-button" type="button">Save settings</button>
-    <button class="load-button" type="button">Load settings</button>
-    <label class="color-control" for="accentColor">
-      Accent color
-      <input id="accentColor" type="color" value="#2e8b57" aria-label="Choose clock accent color" />
-      <output id="rgbValue" for="accentColor">RGB (46, 139, 87)</output>
-    </label>
-    <span id="settingsStatus" role="status" aria-live="polite"></span>
-  </div>
-
-  <div class="exit-container">
-    <a href="../../your%20favorite.html" class="exit-link">Exit</a>
-  </div>
-
-  <script>
+    <script>
     const analogClock = document.getElementById('analogClock');
     const digitalClock = document.getElementById('digitalClock');
     const analogButton = document.querySelector('.analog-button');
@@ -423,5 +417,5 @@
     initClock();
     setInterval(initClock, 1000);
   </script>
-</body>
+  </body>
 </html>
