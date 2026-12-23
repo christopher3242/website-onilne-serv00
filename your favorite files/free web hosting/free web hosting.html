@@ -1,173 +1,362 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Free Web Hosting</title>
-<style>
-  body {
-    background: linear-gradient(135deg, #63b6ee, #aed9e0);
-    font-family: 'Arial', sans-serif;
-    margin: 0;
-    padding: 20px;
-    color: #fff;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10172a" />
+  <title>Free Web Hosting Links</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18233b;
+      --muted: #64718a;
+      --accent: #087f8c;
+      --accent-dark: #06616b;
+      --line: #e2e8f0;
+      --surface: #ffffff;
+    }
 
-  .container {
-    max-width: 900px;
-    margin: 0 auto;
-    text-align: center;
-    background-color: #fff;
-    padding: 40px 30px;
-    border-radius: 15px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-  }
+    * { box-sizing: border-box; }
 
-  h1 {
-    font-size: 2.8em;
-    margin-bottom: 20px;
-    color: #222;
-  }
-
-  p {
-    font-size: 1.2em;
-    margin-bottom: 30px;
-    color: #555;
-  }
-
-  .host-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    background-color: #f9f9f9;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  }
-
-  .host-table thead {
-    background-color: #4CAF50;
-  }
-
-  .host-table th, .host-table td {
-    padding: 15px;
-    border: 1px solid #ddd;
-    font-size: 1em;
-  }
-
-  .host-table th {
-    color: white;
-    text-align: left;
-    font-size: 1.3em;
-  }
-
-  .host-table td {
-    background-color: #fff;
-  }
-
-  .host-link {
-    display: block;
-    color: #333;
-    font-weight: bold;
-    text-decoration: none;
-    transition: color 0.3s, transform 0.2s;
-  }
-
-  .host-link:hover {
-    color: #007BFF;
-    transform: translateY(-2px);
-  }
-
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 10px 0 0 0;
-  }
-
-  li {
-    margin: 8px 0;
-  }
-
-  a {
-    color: #007BFF;
-    text-decoration: none;
-    transition: color 0.3s, text-decoration 0.3s;
-  }
-
-  a:hover {
-    text-decoration: underline;
-    color: #0056b3;
-  }
-
-  .exit-button {
-    display: inline-block;
-    background-color: #007BFF;
-    color: #fff;
-    padding: 12px 25px;
-    border: none;
-    border-radius: 8px;
-    margin-top: 35px;
-    font-size: 1.1em;
-    cursor: pointer;
-    transition: background-color 0.3s, box-shadow 0.2s;
-    text-decoration: none;
-  }
-
-  .exit-button:hover {
-    background-color: #0056b3;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-  }
-
-  /* Responsive adjustments */
-  @media(max-width: 600px) {
     body {
-      padding: 15px;
+      min-height: 100vh;
+      margin: 0;
+      padding: clamp(16px, 4vw, 48px);
+      background: radial-gradient(ellipse at top left, #283c73 0, transparent 48%),
+                  linear-gradient(145deg, #10172a, #172b42 60%, #0d3c48);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
+
+    .page {
+      width: min(100%, 1040px);
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: clamp(28px, 6vw, 58px) clamp(20px, 5vw, 52px) 34px;
+      color: #fff;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+      padding: 7px 12px;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      color: #b9f3ed;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #53e0c1;
+      content: "";
+    }
+
     h1 {
-      font-size: 2em;
+      margin: 0;
+      font-size: clamp(2rem, 5.5vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -.045em;
     }
-    .exit-button {
-      padding: 10px 20px;
-      font-size: 1em;
+
+    .hero p {
+      max-width: 560px;
+      margin: 16px auto 0;
+      color: #d1d9eb;
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      line-height: 1.65;
     }
-  }
-</style>
+
+    .content {
+      padding: clamp(20px, 4vw, 36px);
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: 0 24px 70px rgba(2, 8, 23, .32);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .search-wrap { flex: 1; }
+
+    label {
+      display: block;
+      margin: 0 0 8px 2px;
+      color: var(--ink);
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    .search-box { position: relative; }
+
+    .search-box svg {
+      position: absolute;
+      top: 50%;
+      left: 15px;
+      width: 19px;
+      height: 19px;
+      transform: translateY(-50%);
+      color: #7b879b;
+      pointer-events: none;
+    }
+
+    #link-search {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 16px 12px 46px;
+      border: 1px solid #d5deea;
+      border-radius: 13px;
+      outline: none;
+      background: #f8fafc;
+      color: var(--ink);
+      font: inherit;
+      font-size: 1rem;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+
+    #link-search::placeholder { color: #8792a5; }
+    #link-search:focus {
+      border-color: #13a4a5;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(19,164,165,.14);
+    }
+
+    .count {
+      flex: 0 0 auto;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: #e8f7f5;
+      color: var(--accent-dark);
+      font-size: .9rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .count-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #14a58e;
+    }
+
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .link-card a {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color .18s, background .18s, transform .18s, box-shadow .18s;
+    }
+
+    .link-card a:hover {
+      transform: translateY(-2px);
+      border-color: #8bd6d0;
+      background: #f5fffd;
+      box-shadow: 0 8px 22px rgba(18, 89, 99, .09);
+    }
+
+    .link-card a:focus-visible, .exit-link:focus-visible {
+      outline: 3px solid #25b9aa;
+      outline-offset: 3px;
+    }
+
+    .link-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: .96rem;
+      font-weight: 650;
+      line-height: 1.5;
+    }
+
+    .external-icon {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .link-card[hidden] { display: none; }
+
+    .empty-state {
+      margin: 16px 0 0;
+      padding: 28px 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .empty-state[hidden] { display: none; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+
+    .exit-link {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 19px;
+      border-radius: 11px;
+      background: #172b42;
+      color: #fff;
+      font-size: .92rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .2s, transform .2s;
+    }
+
+    .exit-link:hover { transform: translateY(-1px); background: #087f8c; }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .hero { padding: 30px 10px 25px; }
+      .content { padding: 19px 15px; border-radius: 19px; }
+      .toolbar { align-items: stretch; flex-direction: column; gap: 12px; }
+      .count { align-self: flex-start; min-height: 36px; }
+      .link-grid { grid-template-columns: 1fr; gap: 9px; }
+      .link-card a { min-height: 62px; padding: 14px; }
+      .footer { align-items: flex-start; flex-direction: column; }
+      .exit-link { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-  <h1>Welcome to Free Web Hosting</h1>
-  <p>Your reliable hosting partner with multiple options.</p>
-  <table class="host-table">
-    <thead>
-      <tr>
-        <th colspan="2" style="text-align: left;">Hosting Links</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td colspan="2" style="text-align: center;">
-          <a class="host-link" href="https://www.free-webhosts.com/webhosting-01.php" target="_blank">
-            https://www.free-webhosts.com/webhosting-01.php
+  <main class="page">
+    <header class="hero">
+      <div class="eyebrow">Hosting directory</div>
+      <h1>Free Web Hosting</h1>
+      <p>Browse the available hosting links or search by website address to find one quickly.</p>
+    </header>
+
+    <section class="content" aria-label="Hosting links">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <label for="link-search">Search hosting links</label>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-4-4"></path>
+            </svg>
+            <input id="link-search" type="search" placeholder="Type a domain to filter…" autocomplete="off" />
+          </div>
+        </div>
+        <div class="count" aria-live="polite"><span class="count-dot"></span><span id="result-count">8 links</span></div>
+      </div>
+
+      <ul class="link-grid" id="link-list">
+        <li class="link-card" data-search="free webhosts hosting directory">
+          <a href="https://www.free-webhosts.com/webhosting-01.php" target="_blank" rel="noopener noreferrer">
+            <span class="link-name">free-webhosts.com/webhosting-01.php</span><span class="external-icon" aria-hidden="true">↗</span>
           </a>
-        </td>
-      </tr>
-      <tr>
-        <td>
-          <ul>
-            <li><a href="https://chrisvideo1293.bsite.net" target="_blank">https://chrisvideo1293.bsite.net</a></li>
-            <li><a href="https://christopher12.bsite.net" target="_blank">https://christopher12.bsite.net</a></li>
-            <li><a href="https://sexyx.bsite.net" target="_blank">https://sexyx.bsite.net</a></li>
-            <li><a href="https://fullmovie.serv00.net/" target="_blank">https://fullmovie.serv00.net/</a></li>
-            <li><a href="https://dvdplayer.bsite.net/" target="_blank">https://dvdplayer.bsite.net/</a></li>
-            <li><a href="https://xxxsexy.neocities.org/" target="_blank">https://xxxsexy.neocities.org/</a></li>
-            <li><a href="https://christ124.neocities.org" target="_blank">https://christ124.neocities.org/</a></li>
-          </ul>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-  <a href="../../your%20favorite.html" class="exit-button">Exit</a>
-</div>
+        </li>
+        <li class="link-card" data-search="chrisvideo1293 bsite">
+          <a href="https://chrisvideo1293.bsite.net" target="_blank" rel="noopener noreferrer"><span class="link-name">chrisvideo1293.bsite.net</span><span class="external-icon" aria-hidden="true">↗</span></a>
+        </li>
+        <li class="link-card" data-search="christopher12 bsite">
+          <a href="https://christopher12.bsite.net" target="_blank" rel="noopener noreferrer"><span class="link-name">christopher12.bsite.net</span><span class="external-icon" aria-hidden="true">↗</span></a>
+        </li>
+        <li class="link-card" data-search="sexyx bsite">
+          <a href="https://sexyx.bsite.net" target="_blank" rel="noopener noreferrer"><span class="link-name">sexyx.bsite.net</span><span class="external-icon" aria-hidden="true">↗</span></a>
+        </li>
+        <li class="link-card" data-search="fullmovie serv00">
+          <a href="https://fullmovie.serv00.net/" target="_blank" rel="noopener noreferrer"><span class="link-name">fullmovie.serv00.net</span><span class="external-icon" aria-hidden="true">↗</span></a>
+        </li>
+        <li class="link-card" data-search="dvdplayer bsite">
+          <a href="https://dvdplayer.bsite.net/" target="_blank" rel="noopener noreferrer"><span class="link-name">dvdplayer.bsite.net</span><span class="external-icon" aria-hidden="true">↗</span></a>
+        </li>
+        <li class="link-card" data-search="xxxsexy neocities">
+          <a href="https://xxxsexy.neocities.org/" target="_blank" rel="noopener noreferrer"><span class="link-name">xxxsexy.neocities.org</span><span class="external-icon" aria-hidden="true">↗</span></a>
+        </li>
+        <li class="link-card" data-search="christ124 neocities">
+          <a href="https://christ124.neocities.org" target="_blank" rel="noopener noreferrer"><span class="link-name">christ124.neocities.org</span><span class="external-icon" aria-hidden="true">↗</span></a>
+        </li>
+      </ul>
+      <p class="empty-state" id="empty-state" hidden>No links match your search. Try a different domain.</p>
+
+      <footer class="footer">
+        <p class="footer-note">Select a link to open its website in a new tab.</p>
+        <a href="../../your%20favorite.html" class="exit-link">Exit</a>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    const searchInput = document.getElementById('link-search');
+    const linkCards = Array.from(document.querySelectorAll('.link-card'));
+    const resultCount = document.getElementById('result-count');
+    const emptyState = document.getElementById('empty-state');
+
+    function filterLinks() {
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      linkCards.forEach((card) => {
+        const searchableText = `${card.dataset.search} ${card.textContent}`.toLowerCase();
+        const matches = searchableText.includes(query);
+        card.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'link' : 'links'}`;
+      emptyState.hidden = visibleCount !== 0;
+    }
+
+    searchInput.addEventListener('input', filterLinks);
+  </script>
 </body>
 </html>

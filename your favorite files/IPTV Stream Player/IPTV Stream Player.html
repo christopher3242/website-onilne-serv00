@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Stream Player</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1020;
+      color: #edf2ff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    .app { width: min(1240px, 100% - 32px); margin: 28px auto; }
+    header { margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 4vw, 2.4rem); }
+    .exit-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border: 1px solid #34415f; border-radius: 8px; background: #202b43; color: #f1f5ff; padding: 9px 13px; text-decoration: none; white-space: nowrap; }
+    .exit-link:hover { background: #2b3958; }
+    .file-row { border: 1px dashed #53617f; border-radius: 10px; padding: 12px; transition: background .15s, border-color .15s; }
+    .file-row.dragover { border-color: #7185ff; background: #202b43; }
+    .file-hint { color: #9aa7c2; font-size: .9rem; }
+    .muted { color: #9aa7c2; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(270px, 1fr); gap: 20px; }
+    .card { background: #141b2e; border: 1px solid #27324c; border-radius: 14px; padding: 18px; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #05070c; border-radius: 9px; }
+    .now-playing { min-height: 28px; margin: 14px 0; font-weight: 650; }
+    .controls, .toolbar, .pager { display: flex; align-items: center; gap: 10px; }
+    .playback-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .volume-control { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 190px; }
+    .volume-control input { flex: 1; min-width: 80px; accent-color: #7185ff; }
+    .volume-value { min-width: 42px; color: #bdc9e0; text-align: right; font-variant-numeric: tabular-nums; }
+    .channel-search { margin: 0 0 10px; }
+    .browse-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, .65fr); gap: 9px; margin-bottom: 10px; }
+    select { min-width: 0; border: 1px solid #34415f; border-radius: 8px; background: #0e1526; color: #edf2ff; padding: 10px 12px; font: inherit; }
+    .channel-content { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .channel-logo { width: 38px; height: 38px; flex: 0 0 38px; object-fit: contain; border-radius: 6px; background: #10182a; }
+    .channel-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    button, .file-button, input { touch-action: manipulation; }
+    button, .file-button { min-height: 42px; }
+    video { object-fit: contain; }
+    button, .file-button {
+      border: 1px solid #34415f;
+      border-radius: 8px;
+      background: #202b43;
+      color: #f1f5ff;
+      padding: 9px 13px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover, .file-button:hover { background: #2b3958; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .primary { background: #536dfe; border-color: #536dfe; }
+    .primary:hover { background: #4059e8; }
+    .playlist { display: flex; flex-direction: column; min-height: 490px; }
+    .playlist h2 { margin: 0 0 14px; font-size: 1.1rem; }
+    .toolbar { margin-bottom: 12px; }
+    input[type="url"] { min-width: 0; flex: 1; }
+    input[type="url"], textarea {
+      width: 100%; border: 1px solid #34415f; border-radius: 8px; background: #0e1526;
+      color: #edf2ff; padding: 10px 12px; font: inherit;
+    }
+    .file-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    input[type="file"] { max-width: 100%; color: #b9c4da; }
+    details { margin-bottom: 15px; }
+    summary { color: #bdc9e0; cursor: pointer; margin-bottom: 10px; }
+    textarea { min-height: 96px; resize: vertical; }
+    .load-text { margin-top: 8px; }
+    .view-toggle { display: flex; gap: 8px; margin-bottom: 10px; }
+    .view-toggle button[aria-pressed="true"] { border-color: #7185ff; background: #28365c; }
+    .channel-list { flex: 1; }
+    .channel-list.grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; align-content: start; }
+    .grid-view .channel { margin: 0; min-width: 0; }
+    .grid-view .channel-content { flex-direction: column; align-items: flex-start; }
+    .grid-view .channel-name { width: 100%; }
+    .grid-view .empty { grid-column: 1 / -1; }
+    .channel {
+      display: block; width: 100%; text-align: left; margin: 5px 0; padding: 8px 10px;
+    }
+    .channel.active { border-color: #7185ff; background: #28365c; }
+    .empty { color: #9aa7c2; padding: 15px 0; line-height: 1.5; }
+    .pager { justify-content: space-between; margin-top: 12px; }
+    .status { min-height: 22px; margin: 12px 0 0; color: #9aa7c2; font-size: .9rem; }
+    @media (max-width: 760px) {
+      .app { width: min(100% - 20px, 760px); margin: 12px auto; }
+      .layout { grid-template-columns: 1fr; gap: 14px; }
+      .card { padding: 14px; }
+      .playlist { min-height: 0; }
+      .controls button { flex: 1; }
+      .toolbar { align-items: stretch; flex-wrap: wrap; }
+      .toolbar input[type="url"] { flex-basis: 100%; }
+      .file-row input[type="file"] { width: 100%; }
+      .channel { min-height: 54px; }
+      .browse-tools { grid-template-columns: 1fr; gap: 8px; }
+      .playback-tools { gap: 10px; }
+      .volume-control { min-width: 150px; }
+    }
+    @media (max-width: 420px) {
+      .pager { gap: 6px; }
+      .pager button { padding: 8px; }
+      .pager .muted { font-size: .85rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Stream Player</h1>
+      <div class="muted">Load an M3U playlist and browse your channels.</div>
+      <a class="exit-link" href="../../your%20favorite.html">Exit</a>
+    </header>
+
+    <div class="layout">
+      <section class="card" aria-label="Video player">
+        <video id="video" controls playsinline></video>
+        <div id="nowPlaying" class="now-playing">Choose a channel to start watching</div>
+        <div class="controls">
+          <button id="previous" type="button" disabled>← Back</button>
+          <button id="next" class="primary" type="button" disabled>Next →</button>
+        </div>
+        <div class="playback-tools">
+          <button id="mute" type="button" aria-label="Mute audio">Mute</button>
+          <label class="volume-control" for="volume">
+            <span>Volume</span>
+            <input id="volume" type="range" min="0" max="100" value="100" aria-label="Volume, 0 to 100 percent" />
+            <span id="volumeValue" class="volume-value">100%</span>
+          </label>
+        </div>
+        <p id="status" class="status" role="status">No playlist loaded.</p>
+      </section>
+
+      <section class="card playlist" aria-label="Playlist">
+        <h2>Playlist</h2>
+        <div id="fileDrop" class="file-row">
+          <input id="fileInput" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain" aria-label="Choose an M3U file" />
+          <span class="file-hint">or drop an M3U file here</span>
+          <button id="clearPlaylist" type="button">Clear playlist</button>
+        </div>
+        <details>
+          <summary>Paste M3U playlist or enter playlist URL</summary>
+          <textarea id="playlistText" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-id=&quot;DiscoverPakistan.pk@SD&quot; tvg-logo=&quot;https://i.imgur.com/IJH47fJ.png&quot; group-title=&quot;Travel&quot;,Discover Pakistan (1080p)&#10;https://livecdn.live247stream.com/discoverpakistan/web/playlist.m3u8" aria-label="M3U playlist text"></textarea>
+          <button id="loadText" class="primary load-text" type="button">Load playlist</button>
+          <div class="toolbar" style="margin-top: 12px">
+            <input id="playlistUrl" type="url" value="https://iptv-org.github.io/iptv/index.m3u" placeholder="https://example.com/playlist.m3u" aria-label="M3U playlist URL" />
+            <button id="loadUrl" type="button">Load URL</button>
+          </div>
+        </details>
+        <div class="browse-tools">
+          <input id="channelSearch" class="channel-search" type="search" placeholder="Search channels…" aria-label="Search channels" />
+          <select id="categoryFilter" aria-label="Filter channels by category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="view-toggle" role="group" aria-label="Channel display">
+          <button id="listView" type="button" aria-pressed="true">List</button>
+          <button id="gridView" type="button" aria-pressed="false">Grid</button>
+        </div>
+        <div id="channelList" class="channel-list" aria-live="polite">
+          <div class="empty">Load an M3U file, paste playlist text, or provide a playlist URL.</div>
+        </div>
+        <div class="pager">
+          <button id="pageBack" type="button" disabled>← Back</button>
+          <span id="pageInfo" class="muted">Page 0 of 0</span>
+          <button id="pageNext" type="button" disabled>Next →</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const video = document.getElementById('video');
+    const channelList = document.getElementById('channelList');
+    const nowPlaying = document.getElementById('nowPlaying');
+    const status = document.getElementById('status');
+    const pageSize = 10;
+    let channels = [];
+    let currentIndex = -1;
+    let page = 0;
+
+    const volume = document.getElementById('volume');
+    const volumeValue = document.getElementById('volumeValue');
+    const muteButton = document.getElementById('mute');
+    const searchInput = document.getElementById('channelSearch');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const fileInput = document.getElementById('fileInput');
+    const fileDrop = document.getElementById('fileDrop');
+    const listView = document.getElementById('listView');
+    const gridView = document.getElementById('gridView');
+
+    function setView(grid) {
+      channelList.classList.toggle('grid-view', grid);
+      listView.setAttribute('aria-pressed', String(!grid));
+      gridView.setAttribute('aria-pressed', String(grid));
+    }
+    listView.addEventListener('click', () => setView(false));
+    gridView.addEventListener('click', () => setView(true));
+
+    async function loadFile(file) {
+      if (!file) return;
+      if (!/\.m3u8?$/i.test(file.name) && !/mpegurl|text\/plain/i.test(file.type)) {
+        status.textContent = 'Choose a valid .m3u or .m3u8 playlist file.';
+        return;
+      }
+      try {
+        loadPlaylist(await file.text());
+      } catch {
+        status.textContent = 'Could not read that playlist file.';
+      }
+    }
+
+    function updateVolume() {
+      const level = Number(volume.value);
+      video.volume = level / 100;
+      video.muted = level === 0;
+      volumeValue.textContent = `${level}%`;
+      muteButton.textContent = video.muted ? 'Unmute' : 'Mute';
+      muteButton.setAttribute('aria-label', video.muted ? 'Unmute audio' : 'Mute audio');
+    }
+
+    volume.addEventListener('input', updateVolume);
+    muteButton.addEventListener('click', () => {
+      if (video.muted || Number(volume.value) === 0) {
+        volume.value = '100';
+      } else {
+        volume.value = '0';
+      }
+      updateVolume();
+    });
+    video.volume = 1;
+    updateVolume();
+    video.addEventListener('volumechange', () => {
+      if (!video.muted) {
+        const level = Math.round(video.volume * 100);
+        volume.value = String(level);
+        volumeValue.textContent = `${level}%`;
+      }
+    });
+    function resetBrowse() {
+      page = 0;
+      renderChannels();
+    }
+    searchInput.addEventListener('input', resetBrowse);
+    categoryFilter.addEventListener('change', resetBrowse);
+
+    function parseM3U(text) {
+      const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(line => line.trim());
+      const result = [];
+      let pending = {};
+
+      for (const line of lines) {
+        if (!line) continue;
+        if (line.startsWith('#EXTINF')) {
+          const comma = line.indexOf(',');
+          const info = comma >= 0 ? line.slice(0, comma) : line;
+          const title = comma >= 0 ? line.slice(comma + 1).trim() : '';
+          const attribute = name => {
+            const match = info.match(new RegExp('(?:^|\\s)' + name + '="([^"]*)"', 'i'));
+            return match ? match[1] : '';
+          };
+          pending = {
+            id: attribute('tvg-id'),
+            name: title || attribute('tvg-name'),
+            logo: attribute('tvg-logo'),
+            category: attribute('group-title')
+          };
+        } else if (!line.startsWith('#')) {
+          result.push({ id: pending.id, name: pending.name || line, url: line, logo: pending.logo, category: pending.category });
+          pending = {};
+        }
+      }
+      return result;
+    }
+
+    function loadPlaylist(text) {
+      const parsed = parseM3U(text);
+      if (!parsed.length) {
+        status.textContent = 'No channels found. Check that the playlist is valid M3U.';
+        return;
+      }
+      channels = parsed;
+      currentIndex = -1;
+      page = 0;
+      const categories = [...new Set(channels.map(channel => channel.category).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      categoryFilter.replaceChildren(new Option('All categories', ''));
+      categories.forEach(category => categoryFilter.add(new Option(category, category)));
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      nowPlaying.textContent = 'Choose a channel to start watching';
+      status.textContent = `Loaded ${channels.length} channel${channels.length === 1 ? '' : 's'}.`;
+      renderChannels();
+    }
+
+    function getFilteredChannels() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const category = categoryFilter.value;
+      return channels
+        .map((channel, index) => ({ channel, index }))
+        .filter(item => item.channel.name.toLocaleLowerCase().includes(query)
+          && (!category || item.channel.category === category));
+    }
+
+    function renderChannels() {
+      const filtered = getFilteredChannels();
+      const pageCount = Math.ceil(filtered.length / pageSize);
+      page = Math.min(page, Math.max(0, pageCount - 1));
+      const start = page * pageSize;
+      const visible = filtered.slice(start, start + pageSize);
+      channelList.replaceChildren();
+
+      if (!visible.length) {
+        channelList.innerHTML = `<div class="empty">${channels.length ? 'No matching channels.' : 'Load an M3U file, paste playlist text, or provide a playlist URL.'}</div>`;
+      } else {
+        visible.forEach(({ channel, index }) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `channel${index === currentIndex ? ' active' : ''}`;
+          const content = document.createElement('span');
+          content.className = 'channel-content';
+          if (channel.logo) {
+            const logo = document.createElement('img');
+            logo.className = 'channel-logo';
+            logo.src = channel.logo;
+            logo.alt = '';
+            logo.loading = 'lazy';
+            logo.onerror = () => logo.remove();
+            content.appendChild(logo);
+          }
+          const name = document.createElement('span');
+          name.className = 'channel-name';
+          name.textContent = `${index + 1}. ${channel.name}${channel.category ? ` · ${channel.category}` : ''}`;
+          content.appendChild(name);
+          button.appendChild(content);
+          button.title = channel.id ? `${channel.name} (${channel.id})` : channel.name;
+          button.setAttribute('aria-current', index === currentIndex ? 'true' : 'false');
+          button.addEventListener('click', () => playChannel(index));
+          channelList.appendChild(button);
+        });
+      }
+
+      document.getElementById('pageInfo').textContent = `Page ${pageCount ? page + 1 : 0} of ${pageCount}`;
+      document.getElementById('pageBack').disabled = page <= 0;
+      document.getElementById('pageNext').disabled = pageCount === 0 || page >= pageCount - 1;
+      document.getElementById('previous').disabled = currentIndex <= 0;
+      document.getElementById('next').disabled = currentIndex < 0 || currentIndex >= channels.length - 1;
+    }
+
+    function playChannel(index) {
+      if (index < 0 || index >= channels.length) return;
+      currentIndex = index;
+      page = Math.floor(index / pageSize);
+      const channel = channels[index];
+      video.src = channel.url;
+      video.load();
+      video.play().catch(() => {
+        status.textContent = 'Channel selected. Press Play if playback did not start; some streams are not supported by this browser.';
+      });
+      nowPlaying.textContent = `Now playing: ${channel.name}`;
+      status.textContent = `Channel ${index + 1} of ${channels.length}`;
+      renderChannels();
+    }
+
+    fileInput.addEventListener('change', event => loadFile(event.target.files[0]));
+    fileDrop.addEventListener('dragover', event => {
+      event.preventDefault();
+      fileDrop.classList.add('dragover');
+    });
+    fileDrop.addEventListener('dragleave', event => {
+      if (!fileDrop.contains(event.relatedTarget)) fileDrop.classList.remove('dragover');
+    });
+    fileDrop.addEventListener('drop', event => {
+      event.preventDefault();
+      fileDrop.classList.remove('dragover');
+      loadFile(event.dataTransfer.files[0]);
+    });
+    document.getElementById('clearPlaylist').addEventListener('click', () => {
+      channels = [];
+      currentIndex = -1;
+      page = 0;
+      fileInput.value = '';
+      document.getElementById('playlistText').value = '';
+      searchInput.value = '';
+      categoryFilter.replaceChildren(new Option('All categories', ''));
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      nowPlaying.textContent = 'Choose a channel to start watching';
+      status.textContent = 'Playlist cleared.';
+      renderChannels();
+    });
+    document.getElementById('loadText').addEventListener('click', () => {
+      loadPlaylist(document.getElementById('playlistText').value);
+    });
+    document.getElementById('loadUrl').addEventListener('click', async () => {
+      const input = document.getElementById('playlistUrl');
+      if (!input.value.trim()) {
+        status.textContent = 'Enter a playlist URL first.';
+        return;
+      }
+      status.textContent = 'Loading playlist…';
+      try {
+        const response = await fetch(input.value.trim());
+        if (!response.ok) throw new Error('Request failed');
+        loadPlaylist(await response.text());
+      } catch {
+        status.textContent = 'Could not load that URL. The server may block browser access (CORS); try uploading the M3U file instead.';
+      }
+    });
+    document.getElementById('previous').addEventListener('click', () => playChannel(currentIndex - 1));
+    document.getElementById('next').addEventListener('click', () => playChannel(currentIndex + 1));
+    document.getElementById('pageBack').addEventListener('click', () => {
+      if (page > 0) { page--; renderChannels(); }
+    });
+    document.getElementById('pageNext').addEventListener('click', () => {
+      const matchingCount = getFilteredChannels().length;
+      if ((page + 1) * pageSize < matchingCount) { page++; renderChannels(); }
+    });
+
+    renderChannels();
+  </script>
+</body>
+</html>
